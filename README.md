@@ -53,6 +53,52 @@
 2. **Повна чиста прошивка (`0x0000`):** зашийте ``TEF6686_ESP32_MOD26_FULL_0x0000.bin`` за адресою **`0x0000`** на чисту плату ESP32 або для повного відновлення.
 ---
 
+## 🇬🇧 English: Full Documentation (MOD 26)
+
+**ABC DX Edition (MOD 26)** is an extended, field-ready custom firmware modification built on top of the **PE5PVB v2.20** core for **TEF6686 + ESP32** (`ILI9341 320×240`) receivers. Designed specifically for real-world rural DXing, weak-signal reception, and autonomous field operation without an internet connection.
+
+* **Handbook & Tools Languages:** Full translation of the entire **41-page built-in handbook**, **Workshop (`Tools & Utilities`)**, and custom menus is available in **Ukrainian (`Українська`)**, **English**, and **Dutch (`Nederlands`)**. Other menu languages automatically fall back to English for these sections.
+* **Built-in 41-Page Offline Handbook (`NOR Flash`):**
+  * **Page 1:** Essential antenna & static/lightning input protection rules.
+  * **Pages 2–10:** Curated FM, Shortwave (Day/Night & 13–60m bands), Medium Wave, Long Wave, Maritime/Air SOS, and Time Beacon (`RWM`) frequency tables — tap or click with the encoder to tune instantly.
+  * **Pages 11–13:** Input protection schematic (`100k–1M` bleed resistor + `2× 1N4148` antiparallel diodes), live automatic dipole/wire antenna calculator for the current frequency, and coax/longwire installation guide.
+  * **Pages 14–29:** Radio wave propagation physics, Morse telegraph basics, complete physical button & encoder guide, detailed menu settings breakdown, City vs. Rural DX profile cheat sheet, table of contents, and author notes.
+  * **Pages 30–38:** 9-page visual cheat sheet comparing every receiver setting for **City (high interference)** vs. **Rural DX (weak distant signals)**.
+  * **Page 39:** Built-in software **Encoder Type & Sensitivity Calibration** (`MECH/OPT`, `DIR/REV`, sensitivity `1–4`) for easy adjustment to your rotary encoder hardware.
+  * **Pages 40–41:** About screen & quick jump to the **Workshop**.
+* **Workshop (`Tools & Utilities` — 2 Pages):**
+  * **Battery Runtime Timer:** Tracks active session time, previous session duration, and all-time battery record in NVS flash.
+  * **Baluns `1:1` & `1:9` Wiring Guide:** Visual winding diagrams and core turn counts for FM dipoles and SW longwires.
+  * **DX Calculator & `SINPO` Scale:** Live wavelength/dipole calculator and interactive 5-parameter signal reporting reference.
+  * **FM Spectrum Radar (`87.5–108.0 MHz`):** Fast visual band scanner with signal bar graph and instant tuning.
+  * **My FM Stations (`Up to 96 NVS Slots`):** Auto-expanding personal memory pages (up to `8 pages × 12 slots`, stored permanently in NVS) with Morse code audio readout when saving a frequency.
+  * **Sea Battle `10×10` Game:** Full-screen naval strategy game with sound effects (ship's bell, Morse `SOS`, victory fanfare).
+  * **Morse Code Trainer (`A–Z`, `0–9`), Calendar `2027–2028`, Multiplication Table (`2–9`), and Live RAM Monitor.**
+* **Smart Power & Low-Noise DX Architecture:**
+  * **Adaptive `240 / 80 MHz` ECO CPU Dispatcher:** Automatically drops ESP32 clock speed to `80 MHz` during idle listening to reduce digital bus noise and save battery, jumping back to `240 MHz` instantaneously on any button press, rotary turn, or scan.
+  * **True Hardware `Deep Sleep` (`< 0.2 mA`):** Holds LCD backlight and LED pins LOW and puts display/I2C lines into high impedance on sleep/auto-off.
+  * **Menu PIN Lock (`0000`) & Direct Frequency Keypad:** Prevents accidental menu changes in your pocket; top buttons on the PIN screen launch **Auto Memory (`WAVE/AM`)** and **Direct Frequency Entry (`WAVE/RF`)** without needing a password.
+
+### Recommended Settings: City vs. Rural DX (`MOD 26`)
+
+| Parameter | City (Strong Signals / QRM) | Rural DX (Weak Distant Signals) |
+| :--- | :--- | :--- |
+| **Squelch** | `Auto` | `OFF` (prevents cutting faint DX) |
+| **iMS + EQ** | `ON` (suppresses multipath) | `OFF` (cleanest weak-signal audio) |
+| **FM AGC** | `84–92 dBµV` | `92 dBµV` (maximum sensitivity) |
+| **AM RF Gain (Attenuator)** | `0–6 dB` | `0 dB` (never attenuate weak AM/SW) |
+| **SPI Display Speed** | `Auto` or `40 MHz` | `27 MHz` (minimum LCD hash on DX) |
+| **Softmute (FM / AM)** | `OFF` / `ON` | `OFF` / `OFF` |
+| **Stereo / HighCut Threshold** | `20 dBµV` / `20 dBµV` | `40 dBµV` / `40 dBµV` (hiss-free mono) |
+| **Scan Sensitivity (FM / AM)** | `10` / `4` | `20–25` / `20` |
+| **Use AF (Alt. Frequencies)** | `ON` or `OFF` | `OFF` (stops jumping off DX frequency) |
+| **RDS Error Tolerance** | `Low` | `High` (decodes weak distant RDS) |
+
+### Flashing Instructions (`.bin` Releases)
+1. **Update over existing PE5PVB firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD26_UPDATE_0x10000.bin` at address **`0x10000`** using *ESP32 Flash Download Tool* or *esptool* (keeps your existing touch calibration and settings).
+2. **Full clean flash (`0x0000`):** Flash `TEF6686_ESP32_MOD26_FULL_0x0000.bin` at address **`0x0000`** on a blank ESP32 or for complete recovery.
+
+---
 ## 🇳🇱 Nederlands: Volledige Documentatie (MOD 26)
 
 **ABC DX Edition (MOD 26)** is een uitgebreide aangepaste firmware-modificatie gebaseerd op de **PE5PVB v2.20** kern voor **TEF6686 + ESP32** (`ILI9341 320×240`) ontvangers. Speciaal ontwikkeld voor verre DX-ontvangst buiten de stad, zwakke signalen en zelfstandig gebruik in het veld zonder internetverbinding.
