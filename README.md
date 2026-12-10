@@ -1,7 +1,7 @@
 # TEF6686 ESP32 — MOD 26 (ABC DX Edition)
 
-[![Downloads](https://shields.io)](https://github.com)
-[![Release](https://shields.io)](https://github.com)
+[![Downloads](https://img.shields.io/github/downloads/UA-ABC/TEF6686_ESP32-MOD26/total?style=flat-square&color=brightgreen)](https://github.com)
+[![Release](https://img.shields.io/github/v/release/=flat-square&color=blue)](https://github.com)
 
 **Language / Мова / Taal:** [🇺🇦 Українська](#-українська-повний-опис-mod-26) • [🇬🇧 English](#-english-full-documentation-mod-26) • [🇳🇱 Nederlands](#-nederlands-volledige-documentatie-mod-26)
 
