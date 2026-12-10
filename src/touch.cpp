@@ -1,4 +1,6 @@
 #include <stdint.h>
+extern uint8_t submenu;
+extern void UpdateFonts(uint8_t mode);
 extern bool batPopupOpen;
 extern uint8_t batReserveMsg;
 extern uint8_t balunView;
@@ -88,7 +90,7 @@ void doTouchEvent(uint16_t x, uint16_t y) {
   } else {    // === 1. РАБОТА 6-СТРАНИЧНОЙ КНИГИ ЧАСТОТ ===    
   if (pinLockActive) {    
           if (x >= 4 && x <= 90 && y >= 12 && y <= 50) {
-      pinLockActive = false;
+      pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
       tft.fillScreen(BackgroundColor);
             doAutoMemory(memstartfreq, memstopfreq, memstartpos, memstoppos, mempionly, memdoublepi);
       radio.setUnMute();
@@ -101,7 +103,7 @@ void doTouchEvent(uint16_t x, uint16_t y) {
     }
 
     if (x >= 230 && x <= 316 && y >= 12 && y <= 50) {
-      pinLockActive = false;
+      pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
       openFreqPad();
       return;
     }
@@ -117,7 +119,7 @@ void doTouchEvent(uint16_t x, uint16_t y) {
         if (x >= 20 && x <= 88 && strlen(pinEntered) < 4) { size_t pl = strlen(pinEntered); pinEntered[pl] = '9'; pinEntered[pl + 1] = 0; }
         else if (x >= 92 && x <= 160 && strlen(pinEntered) < 4) { size_t pl = strlen(pinEntered); pinEntered[pl] = '0'; pinEntered[pl + 1] = 0; }
         else if (x >= 164 && x <= 232) {
-          pinLockActive = false;
+          pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
           tft.fillScreen(BackgroundColor);
           if (strcmp(pinEntered, "0000") == 0) {
             BuildMenu();
@@ -130,7 +132,7 @@ void doTouchEvent(uint16_t x, uint16_t y) {
           }
           return;
         } else if (x >= 236 && x <= 304) {
-          pinLockActive = false;
+          pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
           tft.fillScreen(BackgroundColor);
           lastDrawnBand = 255;
           BuildDisplay();
@@ -164,7 +166,7 @@ void doTouchEvent(uint16_t x, uint16_t y) {
       else if (x >= 116 && x <= 156 && strlen(freqEntered) < 6 && strchr(freqEntered, '.') == nullptr) { size_t fl = strlen(freqEntered); freqEntered[fl] = '.'; freqEntered[fl + 1] = 0; }
       else if (x >= 162 && x <= 204) freqEntered[0] = 0;
       else if (x >= 210 && x <= 262) {
-        freqPadActive = false;
+        freqPadActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255; UpdateFonts(0);
         tft.fillScreen(BackgroundColor);
         if (freqEntered[0] != 0) {
           if (strchr(freqEntered, '.') != nullptr) {
@@ -226,7 +228,7 @@ void doTouchEvent(uint16_t x, uint16_t y) {
         ShowFreq(0);
         return;
       } else if (x >= 268 && x <= 314) {
-        freqPadActive = false;
+        freqPadActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255; UpdateFonts(0);
         tft.fillScreen(BackgroundColor);
         lastDrawnBand = 255;
           BuildDisplay();
@@ -890,7 +892,7 @@ void handlePinEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn) {
     size_t pl = strlen(pinEntered); if (pl > 0) pinEntered[pl - 1] = 0;
   }
   if (exitBtn) {
-    pinLockActive = false;
+    pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
     tft.fillScreen(BackgroundColor);
     lastDrawnBand = 255;
     BuildDisplay();
@@ -900,7 +902,7 @@ void handlePinEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn) {
   }
   if (pressBtn) {
     if (pinKeyIdx == 0) {
-      pinLockActive = false;
+      pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
       tft.fillScreen(BackgroundColor);
       doAutoMemory(memstartfreq, memstopfreq, memstartpos, memstoppos, mempionly, memdoublepi);
       radio.setUnMute();
@@ -911,7 +913,7 @@ void handlePinEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn) {
       ShowFreq(0);
       return;
     } else if (pinKeyIdx == 1) {
-      pinLockActive = false;
+      pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
       openFreqPad();
       return;
     }
@@ -920,7 +922,7 @@ void handlePinEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn) {
     if (k < 10) {
       size_t pl = strlen(pinEntered); if (pl < 4) { pinEntered[pl] = keys[k]; pinEntered[pl + 1] = 0; }
     } else if (k == 10) {
-      pinLockActive = false;
+      pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
       tft.fillScreen(BackgroundColor);
       if (strcmp(pinEntered, "0000") == 0) {
         BuildMenu();
@@ -933,7 +935,7 @@ void handlePinEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn) {
       }
       return;
     } else if (k == 11) {
-      pinLockActive = false;
+      pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
       tft.fillScreen(BackgroundColor);
       lastDrawnBand = 255;
       BuildDisplay();
@@ -978,7 +980,7 @@ void handleFreqPadEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn) {
     size_t fl = strlen(freqEntered); if (fl > 0) freqEntered[fl - 1] = 0;
   }
   if (exitBtn) {
-    freqPadActive = false;
+    freqPadActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255; UpdateFonts(0);
     tft.fillScreen(BackgroundColor);
     lastDrawnBand = 255;
     BuildDisplay();
