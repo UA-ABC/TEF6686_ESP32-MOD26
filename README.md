@@ -52,6 +52,20 @@
 ### Інструкція з прошивки (`.bin` файли у розділі Releases)
 1. **Оновлення поверх існуючої прошивки PE5PVB (`0x10000`):** зашийте ``TEF6686_ESP32_MOD26_UPDATE_0x10000.bin`` за адресою **`0x10000`** через *ESP32 Flash Download Tool* або *esptool* (зберігає ваше калібрування тачскріна та налаштування).
 2. **Повна чиста прошивка (`0x0000`):** зашийте ``TEF6686_ESP32_MOD26_FULL_0x0000.bin`` за адресою **`0x0000`** на чисту плату ESP32 або для повного відновлення.
+
+> **Примітка щодо першого запуску:** при першому ввімкненні після повної прошивки (`FULL_0x0000.bin`) приймач один раз запропонує відкалібрувати сенсорний екран (натиснути стилусом/пальцем на мітки по кутах дисплея), після чого автоматично застосує налаштування **MOD 26** та відкриє головний сенсорний екран FM.
+
+**Швидка прошивка з Робочого столу через PowerShell (без Arduino IDE):**
+1. Завантажте потрібний `.bin`-файл на **Робочий стіл** (Desktop), підключіть приймач по USB і відкрийте **PowerShell**.
+2. Якщо sptool ще не встановлено, виконайте один раз: `pip install esptool` (або використайте вбудований у систему).
+3. **Повна прошивка ( x0000):**
+``powershell
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "C:\Users\User\Desktop\TEF6686_ESP32_MOD26_FULL_0x0000.bin"
+``
+4. **Оновлення поверх існуючої прошивки ( x10000):**
+``powershell
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "C:\Users\User\Desktop\TEF6686_ESP32_MOD26_UPDATE_0x10000.bin"
+``
 ---
 
 ## 🇬🇧 English: Full Documentation (MOD 26)
@@ -100,6 +114,20 @@
 1. **Update over existing PE5PVB firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD26_UPDATE_0x10000.bin` at address **`0x10000`** using *ESP32 Flash Download Tool* or *esptool* (keeps your existing touch calibration and settings).
 2. **Full clean flash (`0x0000`):** Flash `TEF6686_ESP32_MOD26_FULL_0x0000.bin` at address **`0x0000`** on a blank ESP32 or for complete recovery.
 
+> **First-Boot Note:** On first power-up after flashing the full image (`FULL_0x0000.bin`), the receiver will prompt once for touchscreen corner calibration, then automatically load the **MOD 26** defaults and open the main touch interface.
+
+**Quick Flashing from Desktop via PowerShell (without Arduino IDE):**
+1. Download the desired `.bin` file to your **Desktop**, connect the receiver via USB, and open **PowerShell**.
+2. Install sptool once if needed: `pip install esptool`
+3. **Full clean flash ( x0000):**
+``powershell
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "\C:\Users\User\Desktop\TEF6686_ESP32_MOD26_FULL_0x0000.bin"
+``
+4. **Update over existing firmware ( x10000):**
+``powershell
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "C:\Users\User\Desktop\TEF6686_ESP32_MOD26_UPDATE_0x10000.bin"
+``
+
 ---
 ## 🇳🇱 Nederlands: Volledige Documentatie (MOD 26)
 
@@ -146,3 +174,17 @@
 ### Installatie & Flashen (`.bin` Bestanden)
 1. **Update bovenop bestaande PE5PVB-firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD26_UPDATE_0x10000.bin` op adres **`0x10000`** met *ESP32 Flash Download Tool* of *esptool* (behoudt uw huidige touchscreen-kalibratie en instellingen).
 2. **Volledige schone installatie (`0x0000`):** Flash `TEF6686_ESP32_MOD26_FULL_0x0000.bin` op adres **`0x0000`** op een lege ESP32 of voor volledig herstel.
+
+> **Opmerking bij eerste keer opstarten:** Na het flashen van de volledige image (`FULL_0x0000.bin`) vraagt de ontvanger eenmalig om het touchscreen in de hoeken te kalibreren. Daarna worden automatisch de **MOD 26**-standaardinstellingen geladen en opent het hoofdscherm.
+
+**Snel flashen vanaf het Bureaublad via PowerShell (zonder Arduino IDE):**
+1. Download het gewenste `.bin`-bestand naar uw **Bureaublad** (`Desktop`), sluit de ontvanger via USB aan en open **PowerShell**.
+2. Installeer `esptool` eenmalig indien nodig: `pip install esptool`
+3. **Volledige schone installatie (`0x0000`):**
+```powershell
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "\$HOME\Desktop\TEF6686_ESP32_MOD26_FULL_0x0000.bin"
+```
+4. **Update bovenop bestaande firmware (`0x10000`):**
+```powershell
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "\$HOME\Desktop\TEF6686_ESP32_MOD26_UPDATE_0x10000.bin"
+```
