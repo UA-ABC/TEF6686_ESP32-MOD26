@@ -11,6 +11,7 @@
 
 **ABC DX Edition (MOD 26)** — розширена польова модифікація прошивки на базі ядра **PE5PVB v2.20** для радіоприймачів **TEF6686 + ESP32** з дисплеєм **ILI9341 (`320×240`)**, вбудованим 41-сторінковим довідником у `NOR Flash` та набором польових приладів і утиліт. Створена спеціально для далекого прийому (DX) за містом та автономної роботи без інтернету.
 
+* **Швидкий вибір діапазону (5 кнопок по кнопці BAND):** коротке натискання нижньої кнопки корпусу BAND відкриває зручне вікно з 5 великими кнопками (FM, УКВ, ДВ, СВ, КВ) для миттєвого переходу без циклічного перебору (керування сенсором або валкодером; довге натискання > 1 с як і раніше відкриває розширений RDS).
 * **Мови інтерфейсу та довідника:** повний переклад усього **41-сторінкового довідника**, **«Майстерні» (`Прилади та утиліти`)** та меню доступний для **Української**, **English** та **Nederlands** (при виборі інших мов основного меню ці розділи автоматично відображаються англійською).
 * **Вбудований 41-сторінковий офлайн-довідник (`NOR Flash`):**
   * **Стор. 1:** Обов'язкові правила захисту антенного входу від статики та грози.
@@ -57,6 +58,7 @@
 
 **ABC DX Edition (MOD 26)** is an extended, field-ready custom firmware modification built on top of the **PE5PVB v2.20** core for **TEF6686 + ESP32** (`ILI9341 320×240`) receivers. Designed specifically for real-world rural DXing, weak-signal reception, and autonomous field operation without an internet connection.
 
+* **Instant 5-Button Band Selector (BAND button):** Short-pressing the bottom physical BAND button opens a 5-button popup (FM, OIRT, LW, MW, SW) for direct one-tap or encoder band switching without cycling (long press > 1s still opens Advanced RDS).
 * **Handbook & Tools Languages:** Full translation of the entire **41-page built-in handbook**, **Workshop (`Tools & Utilities`)**, and custom menus is available in **Ukrainian (`Українська`)**, **English**, and **Dutch (`Nederlands`)**. Other menu languages automatically fall back to English for these sections.
 * **Built-in 41-Page Offline Handbook (`NOR Flash`):**
   * **Page 1:** Essential antenna & static/lightning input protection rules.
@@ -103,6 +105,7 @@
 
 **ABC DX Edition (MOD 26)** is een uitgebreide aangepaste firmware-modificatie gebaseerd op de **PE5PVB v2.20** kern voor **TEF6686 + ESP32** (`ILI9341 320×240`) ontvangers. Speciaal ontwikkeld voor verre DX-ontvangst buiten de stad, zwakke signalen en zelfstandig gebruik in het veld zonder internetverbinding.
 
+* **Directe 5-Knops Bandselectie (BAND-knop):** Kort indrukken van de onderste fysieke BAND-knop opent een venster met 5 grote knoppen (FM, OIRT, LG, MG, KG) om direct met het scherm of de encoder te wisselen zonder door te klikken (lang indrukken > 1s opent nog steeds uitgebreide RDS).
 * **Talen van Gids & Werkplaats:** Volledige vertaling van de gehele **ingebouwde gids van 41 pagina's**, de **Werkplaats (`Tools & Hulpmiddelen`)** en alle aangepaste menu's is beschikbaar in het **Oekraïens (`Українська`)**, **Engels (`English`)** en **Nederlands**. Bij andere menutaalkeuzes schakelen deze secties automatisch over naar het Engels.
 * **Ingebouwde Offline Gids van 41 Pagina's (`NOR Flash`):**
   * **Pagina 1:** Belangrijke regels voor antenne-, statische- en bliksembeveiliging van de gevoelige TEF6686-ingang.

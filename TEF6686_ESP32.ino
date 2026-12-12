@@ -3020,10 +3020,12 @@ void DrawRetroScale(bool fullRedraw = true) {
 }
 
 bool cpuEco80 = false;
+bool bandPopupActive = false;
+uint8_t bandPopupIdx = 0;
 extern bool pinLockActive;
 extern bool freqPadActive;
 void drawBookOrEcoIcon(bool eco) {
-  if (menu || BWtune || fmListOpen || advancedRDS || afscreen || keypadtimer || freqPadActive || pinLockActive) return;
+  if (menu || BWtune || fmListOpen || advancedRDS || afscreen || keypadtimer || freqPadActive || pinLockActive || bandPopupActive) return;
   uint16_t tx = (band < BAND_GAP) ? 305 : 102;
   uint16_t ty = (band < BAND_GAP) ? 222 : 161;
   tft.fillRect(tx - 1, ty, 13, 15, BackgroundColor);
@@ -3059,7 +3061,7 @@ void loop() {
   static uint32_t lastUserActMs = 0;
   static bool ecoDrawnSync = false;
 
-  bool canShowEco = (!menu && !BWtune && !fmListOpen && !advancedRDS && !afscreen && !keypadtimer && !freqPadActive && !pinLockActive);
+  bool canShowEco = (!menu && !BWtune && !fmListOpen && !advancedRDS && !afscreen && !keypadtimer && !freqPadActive && !pinLockActive && !bandPopupActive);
   if (canShowEco && !ecoDrawnSync) {
     drawBookOrEcoIcon(cpuEco80);
     ecoDrawnSync = true;
@@ -3126,7 +3128,7 @@ void loop() {
       touch_detect = false;       // Reset the touch detection flag
     }
   }
-          extern bool pinLockActive;
+extern bool pinLockActive;
   extern bool freqPadActive;
   extern void handlePinEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn);
   extern void handleFreqPadEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn);
@@ -3311,6 +3313,28 @@ uint8_t totP = getTotalBookPages();
     return;
   }
 
+  if (bandPopupActive) {
+    if (rotary != 0) {
+      int dir = rotary; rotary = 0;
+      bandPopupIdx = (bandPopupIdx + dir + 5) % 5;
+      drawBandPopup();
+    }
+    if (digitalRead(ROTARY_BUTTON) == LOW || digitalRead(BANDBUTTON) == LOW) {
+      while (digitalRead(ROTARY_BUTTON) == LOW || digitalRead(BANDBUTTON) == LOW) delay(30);
+      applyBandPopupSelection(bandPopupIdx);
+      return;
+    }
+    if (digitalRead(MODEBUTTON) == LOW || digitalRead(BWBUTTON) == LOW) {
+      while (digitalRead(MODEBUTTON) == LOW || digitalRead(BWBUTTON) == LOW) delay(30);
+      bandPopupActive = false;
+      tft.fillScreen(BackgroundColor);
+      lastDrawnBand = 255;
+      BuildDisplay(); SelectBand(); ShowFreq(0);
+      return;
+    }
+    return;
+  }
+
   if (pinLockActive) {
     if (hardwaremodel != PORTABLE_TOUCH_ILI9341) {
       int rDir = rotary; rotary = 0;
@@ -3340,7 +3364,7 @@ uint8_t totP = getTotalBookPages();
 
       
           extern uint8_t lastDrawnBand;
-  if (!menu && !BWtune && !fmListOpen && !pinLockActive && !freqPadActive && !advancedRDS && !afscreen) {
+  if (!menu && !BWtune && !fmListOpen && !pinLockActive && !freqPadActive && !bandPopupActive && !advancedRDS && !afscreen) {
     if (band != lastDrawnBand) {
       lastDrawnBand = band;
       if (band > BAND_GAP) {
@@ -7782,9 +7806,67 @@ uint8_t doAutoMemory(uint16_t startfreq, uint16_t stopfreq, uint8_t startmem, ui
   return error;
 }
 
-void doBandToggle() {
-  if (tunemode != TUNE_MEM) {
-    ToggleBand(band);
+
+
+uint8_t bandToPopupIdx(byte b) {
+  if (b == BAND_FM) return 0;
+  if (b == BAND_OIRT) return 1;
+  if (b == BAND_LW) return 2;
+  if (b == BAND_MW) return 3;
+  return 4;
+}
+
+byte popupIdxToBand(uint8_t idx) {
+  if (idx == 0) return BAND_FM;
+  if (idx == 1) return BAND_OIRT;
+  if (idx == 2) return BAND_LW;
+  if (idx == 3) return BAND_MW;
+  return BAND_SW;
+}
+
+void drawBandPopup() {
+  tft.fillRoundRect(16, 24, 288, 192, 8, BackgroundColor);
+  tft.drawRoundRect(16, 24, 288, 192, 8, ActiveColor);
+  tft.drawRoundRect(17, 25, 286, 190, 7, ActiveColor);
+  tftPrint(0, tr3("ОБЕРІТЬ ДІАПАЗОН", "KIES GOLFLENGTENBAND", "SELECT BAND"), 160, 34, ActiveColor, BackgroundColor, 16);
+
+  const char* bNames[] = {
+    "FM (87.5-108)",
+    tr3("УКВ (65.9-74)", "OIRT (65.9-74)", "OIRT (65.9-74)"),
+    tr3("ДВ (LW)", "LG (LW)", "LW (144-513)"),
+    tr3("СВ (MW)", "MG (MW)", "MW (522-1710)"),
+    tr3("КВ (SW)", "KG (SW)", "SW (2.3-27M)")
+  };
+
+  for (uint8_t i = 0; i < 5; i++) {
+    uint16_t bx = (i < 4) ? (26 + (i % 2) * 136) : 64;
+    uint16_t by = (i < 4) ? (58 + (i / 2) * 50) : 158;
+    uint16_t bw = (i < 4) ? 130 : 192;
+    uint16_t bh = 42;
+    bool isSel = (bandPopupIdx == i);
+    bool isCur = (band == popupIdxToBand(i));
+    uint16_t bg = isSel ? 0x381F : (isCur ? 0x0260 : BackgroundColor);
+    uint16_t brd = isSel ? TFT_YELLOW : (isCur ? TFT_GREEN : PrimaryColor);
+    tft.fillRoundRect(bx, by, bw, bh, 6, bg);
+    tft.drawRoundRect(bx, by, bw, bh, 6, brd);
+    if (isSel) tft.drawRoundRect(bx + 1, by + 1, bw - 2, bh - 2, 5, brd);
+    tftPrint(0, bNames[i], bx + bw / 2, by + 13, isSel ? TFT_WHITE : PrimaryColor, bg, 16);
+  }
+}
+
+void openBandPopup() {
+  bandPopupActive = true;
+  bandPopupIdx = bandToPopupIdx(band);
+  drawBandPopup();
+}
+
+void applyBandPopupSelection(uint8_t idx) {
+  bandPopupActive = false;
+  byte newBand = popupIdxToBand(idx);
+  tft.fillScreen(BackgroundColor);
+  lastDrawnBand = 255;
+  if (newBand != band) {
+    band = newBand;
     radio.clearRDS(fullsearchrds);
     StoreFrequency();
     SelectBand();
@@ -7793,6 +7875,17 @@ void doBandToggle() {
       else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n");
       else DataPrint("M1\nT" + String(frequency_AM) + "\n");
     }
+  } else {
+    BuildDisplay();
+    SelectBand();
+    ShowFreq(0);
+  }
+  ScreensaverTimerRestart();
+}
+
+void doBandToggle() {
+  if (tunemode != TUNE_MEM) {
+    openBandPopup();
   } else {
     scanmodeold = tunemode;
     startFMDXScan();

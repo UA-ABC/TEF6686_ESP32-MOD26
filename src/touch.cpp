@@ -25,6 +25,13 @@ extern unsigned int frequency_MW;
 extern unsigned int frequency_SW;
 extern uint16_t PrimaryColor;
 extern uint16_t ActiveColor;
+extern bool bandPopupActive;
+extern uint8_t bandPopupIdx;
+extern void applyBandPopupSelection(uint8_t idx);
+extern void BuildDisplay();
+extern void SelectBand();
+extern void ShowFreq(int mode);
+extern uint8_t lastDrawnBand;
 bool pinLockActive = false;
 char pinEntered[8] = "";
 extern void BuildMenu();
@@ -88,6 +95,26 @@ void doTouchEvent(uint16_t x, uint16_t y) {
     ShowFreq(5);
     ShowFreq(0);
   } else {    // === 1. РАБОТА 6-СТРАНИЧНОЙ КНИГИ ЧАСТОТ ===    
+  if (bandPopupActive) {
+    for (uint8_t i = 0; i < 5; i++) {
+      uint16_t bx = (i < 4) ? (26 + (i % 2) * 136) : 64;
+      uint16_t by = (i < 4) ? (58 + (i / 2) * 50) : 158;
+      uint16_t bw = (i < 4) ? 130 : 192;
+      uint16_t bh = 42;
+      if (x >= bx && x <= bx + bw && y >= by && y <= by + bh) {
+        applyBandPopupSelection(i);
+        return;
+      }
+    }
+    if (x < 16 || x > 304 || y < 24 || y > 216) {
+      bandPopupActive = false;
+      tft.fillScreen(BackgroundColor);
+      lastDrawnBand = 255;
+      BuildDisplay(); SelectBand(); ShowFreq(0);
+    }
+    return;
+  }
+
   if (pinLockActive) {    
           if (x >= 4 && x <= 90 && y >= 12 && y <= 50) {
       pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255;
