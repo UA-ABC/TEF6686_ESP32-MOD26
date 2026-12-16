@@ -48,6 +48,8 @@
 
 ```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
+```
+```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 
@@ -96,6 +98,8 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
 
 ```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
+```
+```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 
@@ -144,6 +148,8 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
 
 ```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
+```
+```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 
