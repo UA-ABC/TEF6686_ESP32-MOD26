@@ -1,15 +1,15 @@
-# TEF6686 ESP32 — MOD 26 (ABC DX Edition)
+# TEF6686 ESP32 — MOD 27 (ABC DX Edition)
 
-[![Downloads](https://img.shields.io/github/downloads/UA-ABC/TEF6686_ESP32-MOD26/total?style=flat-square&color=brightgreen)](https://github.com/UA-ABC/TEF6686_ESP32-MOD26/releases)
-[![Release](https://img.shields.io/badge/release-v2.20--MOD26-blue?style=flat-square)](https://github.com/UA-ABC/TEF6686_ESP32-MOD26/releases)
+[![Downloads](https://img.shields.io/github/downloads/UA-ABC/TEF6686_ESP32-MOD27/total?style=flat-square&color=brightgreen)](https://github.com/UA-ABC/TEF6686_ESP32-MOD27/releases)
+[![Release](https://img.shields.io/badge/release-v2.20--MOD27-blue?style=flat-square)](https://github.com/UA-ABC/TEF6686_ESP32-MOD27/releases)
 
 **Language / Мова / Taal:** [🇺🇦 Українська](#-українська-повний-опис-mod-26) • [🇬🇧 English](#-english-full-documentation-mod-26) • [🇳🇱 Nederlands](#-nederlands-volledige-documentatie-mod-26)
 
 ---
 
-## 🇺🇦 Українська: Повний опис (MOD 26)
+## 🇺🇦 Українська: Повний опис (MOD 27)
 
-**ABC DX Edition (MOD 26)** — розширена польова модифікація прошивки на базі ядра **PE5PVB v2.20** для радіоприймачів **TEF6686 + ESP32** з дисплеєм `ILI9341` (`320×240`), вбудованим 41-сторінковим довідником у `NOR Flash` та набором польових приладів і утиліт. Створена спеціально для далекого прийому (DX) за містом та автономної роботи без інтернету.
+**ABC DX Edition (MOD 27)** — розширена польова модифікація прошивки на базі ядра **PE5PVB v2.20** для радіоприймачів **TEF6686 + ESP32** з дисплеєм `ILI9341` (`320×240`), вбудованим 41-сторінковим довідником у `NOR Flash` та набором польових приладів і утиліт. Створена спеціально для далекого прийому (DX) за містом та автономної роботи без інтернету.
 
 * **Програмний валкодер (`VFO DIAL` по тапу на `dBµV` — лише для сенсорних екранів):** натискання на цифри рівня сигналу `dBµV` відкриває сенсорну панель налаштування з обертовим колесом, кнопками кроку (`<< -10`, `< -1`, `+1 >`, `+10 >>`), кнопкою прямого вводу (`ЧАСТОТА / FREQ`) та вибором кроку — повноцінна заміна механічного енкодера у польових умовах.
 * **Швидкий вибір діапазону (5 кнопок по кнопці `BAND`):** коротке натискання нижньої кнопки корпусу `BAND` відкриває зручне вікно з 5 великими кнопками (`FM`, `УКВ`, `ДВ`, `СВ`, `КВ`) для миттєвого переходу без циклічного перебору (керування сенсором або валкодером; довге натискання > 1 с як і раніше відкриває розширений RDS).
@@ -23,7 +23,7 @@
   * **Стор. 39:** Вбудоване програмне **калібрування типу та чутливості енкодера** (`МЕХ/ОПТ`, `ПРЯМ/РЕВ`, чутливість `1–4`) для підстройки під конкретний механічний енкодер.
   * **Стор. 40–41:** Інформація про версію та швидкий перехід у «Майстерню».
 * **Майстерня (`Прилади та утиліти` — 2 сторінки):**
-  * **Час роботи АКБ:** лічильник поточної сесії, минулої сесії та рекорду автономної роботи у пам'яті NVS.
+  * **Час роботи АКБ:** лічильник поточної сесії, минулої сесії та рекорду автономної роботи у пам'яті NVS (утримання кнопки НОВИЙ ТЕСТ 1.3 с повністю обнуляє статистику та рекорд АКБ зі звуковим підтвердженням).
   * **Балуни `1:1` та `1:9`:** наочні схеми намотування та кількість витків для диполів УКХ та довгих антен КХ.
   * **DX-Калькулятор та шкала `SINPO`:** розрахунок довжини хвилі/диполя та інтерактивна 5-бальна оцінка сигналу.
   * **FM-Радар (`87.5–108.0 МГц`):** швидкий візуальний сканер ефіру з графіком рівня сигналу та миттєвим переходом на частоту.
@@ -35,7 +35,7 @@
   * **Апаратний `Deep Sleep` (`< 0.2 мА`):** фіксує піни підсвітки та світлодіодів у LOW і переводить лінії дисплея/I2C у високоімпедансний стан при вимкненні.
   * **Захист меню PIN-кодом (`0000`) та прямий ввід частоти:** запобігає випадковій зміні налаштувань у кишені; верхні кнопки на екрані PIN дозволяють запустити **Автопам'ять (`ХВИЛЯ/АМ`)** та **Прямий набір частоти (`ХВИЛЯ/RF`)** без введення пароля.
 
-### Шпаргалка налаштувань: Місто / За містом (`MOD 26`)
+### Шпаргалка налаштувань: Місто / За містом (`MOD 27`)
 
 | Параметр | Місто (Сильні сигнали / QRM) | За містом (Слабкі далекі DX) |
 | :--- | :--- | :--- |
@@ -52,21 +52,21 @@
 
 ### Інструкція з прошивки (`.bin` файли у розділі Releases)
 
-1. **Оновлення поверх існуючої прошивки PE5PVB (`0x10000`):** зашийте `TEF6686_ESP32_MOD26_UPDATE_0x10000.bin` за адресою `0x10000` через *ESP32 Flash Download Tool* або *esptool* (зберігає ваше калібрування тачскріна та налаштування).
-2. **Повна чиста прошивка (`0x0000`):** зашийте `TEF6686_ESP32_MOD26_FULL_0x0000.bin` за адресою `0x0000` на чисту плату ESP32 або для повного відновлення.
+1. **Оновлення поверх існуючої прошивки PE5PVB (`0x10000`):** зашийте `TEF6686_ESP32_MOD27_UPDATE_0x10000.bin` за адресою `0x10000` через *ESP32 Flash Download Tool* або *esptool* (зберігає ваше калібрування тачскріна та налаштування).
+2. **Повна чиста прошивка (`0x0000`):** зашийте `TEF6686_ESP32_MOD27_FULL_0x0000.bin` за адресою `0x0000` на чисту плату ESP32 або для повного відновлення.
 
-> **Примітка щодо першого запуску:** при першому ввімкненні після повної прошивки (`FULL_0x0000.bin`) приймач один раз запропонує відкалібрувати сенсорний екран (натиснути стилусом/пальцем на мітки по кутах дисплея), після чого автоматично застосує налаштування **MOD 26** та відкриє головний сенсорний екран FM.
+> **Примітка щодо першого запуску:** при першому ввімкненні після повної прошивки (`FULL_0x0000.bin`) приймач один раз запропонує відкалібрувати сенсорний екран (натиснути стилусом/пальцем на мітки по кутах дисплея), після чого автоматично застосує налаштування **MOD 27** та відкриє головний сенсорний екран FM.
 
 **Швидка прошивка з Робочого столу через PowerShell (без Arduino IDE):**
 1. Завантажте потрібний `.bin`-файл на **Робочий стіл** (`Desktop`), підключіть приймач по USB і відкрийте **PowerShell**.
 2. Якщо `esptool` ще не встановлено, виконайте один раз: `pip install esptool`
 3. **Повна прошивка (`0x0000`):**
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD26_FULL_0x0000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
 ```
 4. **Оновлення поверх існуючої прошивки (`0x10000`):**
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD26_UPDATE_0x10000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 ### ☕ Підтримка проєкту (Україна та світ)
 Якщо ця прошивка стала вам у пригоді, підтримати розробку нових функцій та експерименти з залізом можна на сторінці Donatello (картки України, Європи та крипто):  
@@ -74,9 +74,9 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
 
 ---
 
-## 🇬🇧 English: Full Documentation (MOD 26)
+## 🇬🇧 English: Full Documentation (MOD 27)
 
-**ABC DX Edition (MOD 26)** is an extended, field-ready custom firmware modification built on top of the **PE5PVB v2.20** core for **TEF6686 + ESP32** (`ILI9341` `320×240`) receivers. Designed specifically for real-world rural DXing, weak-signal reception, and autonomous field operation without an internet connection.
+**ABC DX Edition (MOD 27)** is an extended, field-ready custom firmware modification built on top of the **PE5PVB v2.20** core for **TEF6686 + ESP32** (`ILI9341` `320×240`) receivers. Designed specifically for real-world rural DXing, weak-signal reception, and autonomous field operation without an internet connection.
 
 * **Virtual VFO Dial (tap on `dBµV` — Touch screen only):** Tapping the signal level readout (`dBµV`) opens an on-screen rotary wheel with fine/coarse step buttons (`<< -10`, `< -1`, `+1 >`, `+10 >>`), direct frequency entry (`FREQ`), and step toggle — a full backup if the mechanical encoder wears out in the field.
 * **Instant 5-Button Band Selector (`BAND` button):** Short-pressing the bottom physical `BAND` button opens a 5-button popup (`FM`, `OIRT`, `LW`, `MW`, `SW`) for direct one-tap or encoder band switching without cycling (long press > 1s still opens Advanced RDS).
@@ -90,7 +90,7 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
   * **Page 39:** Built-in software **Encoder Type & Sensitivity Calibration** (`MECH/OPT`, `DIR/REV`, sensitivity `1–4`) for easy adjustment to your rotary encoder hardware.
   * **Pages 40–41:** About screen & quick jump to the Workshop.
 * **Workshop (`Tools & Utilities` — 2 Pages):**
-  * **Battery Runtime Timer:** Tracks active session time, previous session duration, and all-time battery record in NVS flash.
+  * **Battery Runtime Timer:** Tracks active session time, previous session duration, and all-time battery record in NVS flash (hold NEW TEST for 1.3 s to reset all stats and battery record with audio confirmation).
   * **Baluns `1:1` & `1:9` Wiring Guide:** Visual winding diagrams and core turn counts for FM dipoles and SW longwires.
   * **DX Calculator & `SINPO` Scale:** Live wavelength/dipole calculator and interactive 5-parameter signal reporting reference.
   * **FM Spectrum Radar (`87.5–108.0 MHz`):** Fast visual band scanner with signal bar graph and instant tuning.
@@ -102,7 +102,7 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
   * **True Hardware `Deep Sleep` (`< 0.2 mA`):** Holds LCD backlight and LED pins LOW and puts display/I2C lines into high impedance on sleep/auto-off.
   * **Menu PIN Lock (`0000`) & Direct Frequency Keypad:** Prevents accidental menu changes in your pocket; top buttons on the PIN screen launch **Auto Memory (`WAVE/AM`)** and **Direct Frequency Entry (`WAVE/RF`)** without needing a password.
 
-### Recommended Settings: City vs. Rural DX (`MOD 26`)
+### Recommended Settings: City vs. Rural DX (`MOD 27`)
 
 | Parameter | City (Strong Signals / QRM) | Rural DX (Weak Distant Signals) |
 | :--- | :--- | :--- |
@@ -119,21 +119,21 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
 
 ### Flashing Instructions (`.bin` Releases)
 
-1. **Update over existing PE5PVB firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD26_UPDATE_0x10000.bin` at address `0x10000` using *ESP32 Flash Download Tool* or *esptool* (keeps your existing touch calibration and settings).
-2. **Full clean flash (`0x0000`):** Flash `TEF6686_ESP32_MOD26_FULL_0x0000.bin` at address `0x0000` on a blank ESP32 or for complete recovery.
+1. **Update over existing PE5PVB firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD27_UPDATE_0x10000.bin` at address `0x10000` using *ESP32 Flash Download Tool* or *esptool* (keeps your existing touch calibration and settings).
+2. **Full clean flash (`0x0000`):** Flash `TEF6686_ESP32_MOD27_FULL_0x0000.bin` at address `0x0000` on a blank ESP32 or for complete recovery.
 
-> **First-Boot Note:** On first power-up after flashing the full image (`FULL_0x0000.bin`), the receiver will prompt once for touchscreen corner calibration, then automatically load the **MOD 26** defaults and open the main touch interface.
+> **First-Boot Note:** On first power-up after flashing the full image (`FULL_0x0000.bin`), the receiver will prompt once for touchscreen corner calibration, then automatically load the **MOD 27** defaults and open the main touch interface.
 
 **Quick Flashing from Desktop via PowerShell (without Arduino IDE):**
 1. Download the desired `.bin` file to your **Desktop**, connect the receiver via USB, and open **PowerShell**.
 2. Install `esptool` once if needed: `pip install esptool`
 3. **Full clean flash (`0x0000`):**
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD26_FULL_0x0000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
 ```
 4. **Update over existing firmware (`0x10000`):**
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD26_UPDATE_0x10000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 ### ☕ Support Development
 If you find this firmware useful, you can support further development and hardware experiments via Donatello (Cards & Crypto):  
@@ -141,9 +141,9 @@ If you find this firmware useful, you can support further development and hardwa
 
 ---
 
-## 🇳🇱 Nederlands: Volledige Documentatie (MOD 26)
+## 🇳🇱 Nederlands: Volledige Documentatie (MOD 27)
 
-**ABC DX Edition (MOD 26)** is een uitgebreide aangepaste firmware-modificatie gebaseerd op de **PE5PVB v2.20** kern voor **TEF6686 + ESP32** (`ILI9341` `320×240`) ontvangers. Speciaal ontwikkeld voor verre DX-ontvangst buiten de stad, zwakke signalen en zelfstandig gebruik in het veld zonder internetverbinding.
+**ABC DX Edition (MOD 27)** is een uitgebreide aangepaste firmware-modificatie gebaseerd op de **PE5PVB v2.20** kern voor **TEF6686 + ESP32** (`ILI9341` `320×240`) ontvangers. Speciaal ontwikkeld voor verre DX-ontvangst buiten de stad, zwakke signalen en zelfstandig gebruik in het veld zonder internetverbinding.
 
 * **Virtuele Afstemknop (tik op `dBµV` — alleen touchscreen):** Tikken op de signaalsterkte (`dBµV`) opent een virtueel afstemwiel op het scherm met stapknoppen (`<< -10`, `< -1`, `+1 >`, `+10 >>`), directe frequentie-invoer (`FREQ`) en stapkeuze — volledige back-up voor de mechanische encoder in het veld.
 * **Directe 5-Knops Bandselectie (`BAND`-knop):** Kort indrukken van de onderste fysieke `BAND`-knop opent een venster met 5 grote knoppen (`FM`, `OIRT`, `LG`, `MG`, `KG`) om direct met het scherm of de encoder te wisselen zonder door te klikken (lang indrukken > 1s opent nog steeds uitgebreide RDS).
@@ -157,7 +157,7 @@ If you find this firmware useful, you can support further development and hardwa
   * **Pagina 39:** Ingebouwde softwarematige **Encoder Kalibratie** (`MECH/OPT`, `DIR/REV`, gevoeligheid `1–4`) voor nauwkeurige afstemming op uw draaiknop.
   * **Pagina's 40–41:** Over de firmware & directe toegang tot de Werkplaats.
 * **Werkplaats (`Tools & Hulpmiddelen` — 2 Pagina's):**
-  * **Accuduur Timer:** Houdt de huidige sessietijd, vorige sessie en het hoogste accurecord bij in het NVS-geheugen.
+  * **Accuduur Timer:** Houdt de huidige sessietijd, vorige sessie en het hoogste accurecord bij in het NVS-geheugen (houd NIEUWE TEST 1,3 s ingedrukt om alle statistieken en het accurecord te wissen met geluidssignaal).
   * **Baluns `1:1` & `1:9` Schema's:** Duidelijke wikkelschema's en aantallen windingen voor FM-dipolen en KG-langdraadantennes.
   * **DX-Calculator & `SINPO`-schaal:** Live golflengte-/dipoolcalculator en overzicht van de 5-cijferige SINPO-signaalrapportage.
   * **FM-Spectrumradar (`87.5–108.0 MHz`):** Snelle visuele bandscanner met signaalgrafiek en directe afstemming.
@@ -169,7 +169,7 @@ If you find this firmware useful, you can support further development and hardwa
   * **Echte Hardware `Deep Sleep` (`< 0.2 mA`):** Vergrendelt backlight- en LED-pinnen op LOW en zet display-/I2C-lijnen in hoge impedantie bij uitschakelen.
   * **Menu PIN-vergrendeling (`0000`) & Directe Frequentie-invoer:** Voorkomt ongewenste wijzigingen in het menu; de bovenste knoppen op het PIN-scherm openen direct **Autogeheugen (`GOLF/AM`)** en **Directe Frequentie-invoer (`GOLF/RF`)** zonder wachtwoord.
 
-### Aanbevolen Instellingen: Stad vs. Buiten DX (`MOD 26`)
+### Aanbevolen Instellingen: Stad vs. Buiten DX (`MOD 27`)
 
 | Instelling | Stad (Sterke Zenders / Storing) | Buiten de Stad (Zwakke Verre DX) |
 | :--- | :--- | :--- |
@@ -186,21 +186,21 @@ If you find this firmware useful, you can support further development and hardwa
 
 ### Installatie & Flashen (`.bin` Bestanden)
 
-1. **Update bovenop bestaande PE5PVB-firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD26_UPDATE_0x10000.bin` op adres `0x10000` met *ESP32 Flash Download Tool* of *esptool* (behoudt uw huidige touchscreen-kalibratie en instellingen).
-2. **Volledige schone installatie (`0x0000`):** Flash `TEF6686_ESP32_MOD26_FULL_0x0000.bin` op adres `0x0000` op een lege ESP32 of voor volledig herstel.
+1. **Update bovenop bestaande PE5PVB-firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD27_UPDATE_0x10000.bin` op adres `0x10000` met *ESP32 Flash Download Tool* of *esptool* (behoudt uw huidige touchscreen-kalibratie en instellingen).
+2. **Volledige schone installatie (`0x0000`):** Flash `TEF6686_ESP32_MOD27_FULL_0x0000.bin` op adres `0x0000` op een lege ESP32 of voor volledig herstel.
 
-> **Opmerking bij eerste keer opstarten:** Na het flashen van de volledige image (`FULL_0x0000.bin`) vraagt de ontvanger eenmalig om het touchscreen in de hoeken te kalibreren. Daarna worden automatisch de **MOD 26**-standaardinstellingen geladen en opent het hoofdscherm.
+> **Opmerking bij eerste keer opstarten:** Na het flashen van de volledige image (`FULL_0x0000.bin`) vraagt de ontvanger eenmalig om het touchscreen in de hoeken te kalibreren. Daarna worden automatisch de **MOD 27**-standaardinstellingen geladen en opent het hoofdscherm.
 
 **Snel flashen vanaf het Bureaublad via PowerShell (zonder Arduino IDE):**
 1. Download het gewenste `.bin`-bestand naar uw **Bureaublad** (`Desktop`), sluit de ontvanger via USB aan en open **PowerShell**.
 2. Installeer `esptool` eenmalig indien nodig: `pip install esptool`
 3. **Volledige schone installatie (`0x0000`):**
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD26_FULL_0x0000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
 ```
 4. **Update bovenop bestaande firmware (`0x10000`):**
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD26_UPDATE_0x10000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 ### ☕ Ondersteun de Ontwikkeling
 Vindt u deze firmware nuttig? U kunt de verdere ontwikkeling en hardware-experimenten steunen via Donatello (Kaarten & Crypto):  

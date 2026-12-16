@@ -1,3 +1,4 @@
+#include <Preferences.h>
 #include <stdint.h>
 extern uint8_t submenu;
 extern void UpdateFonts(uint8_t mode);
@@ -35,13 +36,6 @@ extern bool vfoDialActive;
 extern void openVfoDial();
 extern void closeVfoDial();
 extern void stepVfoDial(int steps);
-extern byte screensaverset;
-extern bool screensavertriggered;
-extern void WakeToSleep(bool yes);
-extern void ScreensaverTimerRestart();
-extern void ScreensaverTimerReopen();
-extern void ScreensaverTimerSet(byte value);
-extern bool vfoDialActive;
 extern void openFreqPad();
 extern void drawVfoHeader();
 extern void RoundStep();
@@ -51,7 +45,6 @@ extern void applyBandPopupSelection(uint8_t idx);
 extern void BuildDisplay();
 extern void SelectBand();
 extern void ShowFreq(int mode);
-extern uint8_t lastDrawnBand;
 bool pinLockActive = false;
 char pinEntered[8] = "";
 extern void BuildMenu();
@@ -107,7 +100,6 @@ extern uint8_t stepsize;
 
 extern const StationPreset fmStations[104];
 extern void DrawFmList();
-extern void ShowFreq(int mode);
 void doTouchEvent(uint16_t x, uint16_t y) {
   if (screensaverset) { if (screensavertriggered) { WakeToSleep(false); return; } ScreensaverTimerRestart(); }
   if (seek) radio.setUnMute();
@@ -117,83 +109,57 @@ void doTouchEvent(uint16_t x, uint16_t y) {
     ShowFreq(0);
   } else {    // === 1. РАБОТА 6-СТРАНИЧНОЙ КНИГИ ЧАСТОТ ===    
   if (vfoDialActive) {
-    // 1. Сенсорное колесо по центру (X=108..212, Y=70..174) — плавное вращение за пальцем
+    extern bool vfoVolMode; extern int16_t emgVolVal;
+    extern void toggleVfoVolMode(); extern void applyEmergencyVolume(); extern void drawVfoDial();
     if (x >= 108 && x <= 212 && y >= 70 && y <= 174) {
+      int dxC = (int)x - 160, dyC = (int)y - 122;
+      if (dxC * dxC + dyC * dyC <= 484) { touchrepeat = false; toggleVfoVolMode(); delay(180); return; }
       touchrepeat = true;
-      static int16_t lastWx = -1, lastWy = -1;
-      static uint32_t lastWheelMs = 0;
+      static int16_t lastWx = -1, lastWy = -1; static uint32_t lastWheelMs = 0;
       if (millis() - lastWheelMs > 350) { lastWx = -1; lastWy = -1; }
       lastWheelMs = millis();
       if (lastWx >= 0) {
-        int dx = (int)x - lastWx;
-        int dy = (int)y - lastWy;
+        int dx = (int)x - lastWx, dy = (int)y - lastWy;
         int delta = (y < 122) ? dx : -dx;
         if (abs(dy) > abs(dx)) delta = (x > 160) ? dy : -dy;
-        if (abs(delta) >= 3) {
-          stepVfoDial((delta > 0) ? 1 : -1);
-          lastWx = x; lastWy = y;
-        }
-      } else {
-        lastWx = x; lastWy = y;
-      }
+        if (abs(delta) >= 3) { stepVfoDial((delta > 0) ? 1 : -1); lastWx = x; lastWy = y; }
+      } else { lastWx = x; lastWy = y; }
       return;
     }
     touchrepeat = false;
-
-    // 2. Левые и правые кнопки шага: << -10, < -1, +10 >>, +1 >
     if (x >= 22 && x <= 104 && y >= 74 && y <= 116) { stepVfoDial(-10); delay(110); return; }
     if (x >= 22 && x <= 104 && y >= 124 && y <= 166) { stepVfoDial(-1); delay(90); return; }
     if (x >= 216 && x <= 298 && y >= 74 && y <= 116) { stepVfoDial(10); delay(110); return; }
     if (x >= 216 && x <= 298 && y >= 124 && y <= 166) { stepVfoDial(1); delay(90); return; }
-
-    // 3. Нижняя панель: VOL-, STEP, VOL+, OK
     if (y >= 180 && y <= 220) {
-      if (x >= 22 && x <= 116) {
-        vfoDialActive = false;
-        openFreqPad();
-        return;
-      }
+      if (x >= 22 && x <= 116) { vfoDialActive = false; vfoVolMode = false; openFreqPad(); return; }
       if (x >= 124 && x <= 216) {
-        stepsize++;
-        if (band == BAND_SW || band < BAND_GAP) {
-          if (stepsize > 4) stepsize = 0;
-        } else {
-          if (stepsize > 3) stepsize = 0;
+        if (vfoVolMode) { emgVolVal = 75; applyEmergencyVolume(); drawVfoDial(); }
+        else {
+          stepsize++;
+          if (band == BAND_SW || band < BAND_GAP) { if (stepsize > 4) stepsize = 0; } else { if (stepsize > 3) stepsize = 0; }
+          EEPROM.writeByte(EE_BYTE_STEPSIZE, stepsize); EEPROM.commit();
+          if (stepsize == 0) RoundStep(); drawVfoHeader();
         }
-        EEPROM.writeByte(EE_BYTE_STEPSIZE, stepsize);
-        EEPROM.commit();
-        if (stepsize == 0) RoundStep();
-        drawVfoHeader();
         return;
       }
-      if (x >= 224 && x <= 298) {
-        closeVfoDial();
-        return;
-      }
+      if (x >= 224 && x <= 298) { closeVfoDial(); return; }
     }
     return;
   }
-
   if (bandPopupActive) {
     for (uint8_t i = 0; i < 5; i++) {
-      uint16_t bx = (i < 4) ? (26 + (i % 2) * 136) : 64;
-      uint16_t by = (i < 4) ? (58 + (i / 2) * 50) : 158;
-      uint16_t bw = (i < 4) ? 130 : 192;
-      uint16_t bh = 42;
+      uint16_t bx = (i < 4) ? (12 + (i % 2) * 150) : 44;
+      uint16_t by = (i < 4) ? (40 + (i / 2) * 64) : 170;
+      uint16_t bw = (i < 4) ? 146 : 232;
+      uint16_t bh = 56;
       if (x >= bx && x <= bx + bw && y >= by && y <= by + bh) {
         applyBandPopupSelection(i);
         return;
       }
     }
-    if (x < 16 || x > 304 || y < 24 || y > 216) {
-      bandPopupActive = false;
-      tft.fillScreen(BackgroundColor);
-      lastDrawnBand = 255;
-      BuildDisplay(); SelectBand(); ShowFreq(0);
-    }
     return;
   }
-
   if (pinLockActive) {    
           if (x >= 4 && x <= 90 && y >= 12 && y <= 50) {
       pinLockActive = false; menu = false; menuopen = false; submenu = false; lastDrawnBand = 255; if (screensaverset) ScreensaverTimerReopen();
@@ -392,41 +358,31 @@ void doTouchEvent(uint16_t x, uint16_t y) {
 
         if (fmListPage == 0 || (fmListPage >= 10 && fmListPage < PAGE_DAVINCI) || fmListPage == (PAGE_MYFM_START + 1 + fmP) || fmListPage == (PAGE_MYFM_START + 2 + fmP)) return;
 
-    if (fmListPage >= 1 && fmListPage <= 9) {
-      if (y >= 22 && y <= 206) {
-        uint8_t row = (y - 22) / 23;
-        if (row < 8) {
-          uint8_t listIdx = fmListPage - 1;
-          uint8_t idx = (listIdx < 4) ? (listIdx * 16 + row * 2 + (x >= 160 ? 1 : 0)) : (64 + (listIdx - 4) * 8 + row);
-          uint16_t f = fmStations[idx].freq;
-          if (f > 0) {
-            fmListOpen = false;
-            fmListFromMenu = false;
-            lastDrawnBand = 255;
-            tft.fillScreen(BackgroundColor);
-            if (listIdx < 4) {
-              band = BAND_FM;
-              frequency = f;
-              BuildDisplay();
-              SelectBand();
-              frequency = f;
-              radio.SetFreq(frequency);
-            } else {
-              if (f < 520) { band = BAND_LW; frequency_LW = f; }
-              else if (f <= 1710) { band = BAND_MW; frequency_MW = f; }
-              else { band = BAND_SW; frequency_SW = f; }
-              frequency_AM = f;
-              BuildDisplay();
-              SelectBand();
-              radio.SetFreqAM(f);
-            }
-            ShowFreq(0);
-          }
+    if ((fmListPage == 1 || fmListPage == 4) && y <= 210) return;
+    if (fmListPage == 2 && y >= 2 && y <= 208) {
+      extern uint8_t lcdTestMode; extern void DrawLcdTestScreen(bool fullInit);
+      lcdTestMode = (lcdTestMode + 1) % 7; DrawLcdTestScreen(true); delay(160); return;
+    }
+    if (fmListPage == 3 && y >= 2 && y <= 208) {
+      extern int16_t plasmaTouchX, plasmaTouchY; extern uint32_t plasmaTouchMs;
+      plasmaTouchX = (int16_t)x; plasmaTouchY = (int16_t)y; plasmaTouchMs = millis(); return;
+    }
+    if (fmListPage >= 5 && fmListPage <= 9 && y >= 22 && y <= 206) {
+      uint8_t listIdx = fmListPage - 5;
+      uint8_t row = (y - 22) / 23;
+      if (row < 8) {
+        uint8_t idx = 64 + listIdx * 8 + row;
+        uint16_t f = fmStations[idx].freq;
+        if (f > 0) {
+          fmListOpen = false; fmListFromMenu = false; lastDrawnBand = 255; tft.fillScreen(BackgroundColor);
+          if (f < 520) { band = BAND_LW; frequency_LW = f; }
+          else if (f <= 1710) { band = BAND_MW; frequency_MW = f; }
+          else { band = BAND_SW; frequency_SW = f; }
+          frequency_AM = f; BuildDisplay(); SelectBand(); radio.SetFreqAM(f); ShowFreq(0);
         }
       }
       return;
     }
-
   if (fmListPage >= PAGE_MYFM_START && fmListPage < (PAGE_MYFM_START + fmP)) {
     if (y <= 21 && x >= 230) {
       userFmClearMode = !userFmClearMode;
@@ -476,8 +432,17 @@ void doTouchEvent(uint16_t x, uint16_t y) {
       }
         extern void resetBatteryTestNow();
         if (batPopupOpen) {
-          if (y >= 150 && y <= 195 && x >= 24 && x <= 165) resetBatteryTestNow();
-          else batPopupOpen = false;
+          if (y >= 150 && y <= 195 && x >= 24 && x <= 165) {
+            uint32_t holdT = millis();
+            while (tft.getTouchRawZ() > 100 && (millis() - holdT < 1300)) delay(25);
+            resetBatteryTestNow();
+            if (millis() - holdT >= 1300) {
+              extern uint32_t batPrevSec, batBestSec;
+              batPrevSec = 0; batBestSec = 0;
+              Preferences bp; bp.begin("abc_bat", false); bp.putUInt("prev", 0); bp.putUInt("best", 0); bp.end();
+              radio.tone(600, -3, 180); delay(200); radio.tone(420, -3, 250); delay(260);
+            }
+          } else batPopupOpen = false;
           DrawFmList(); return;
         }
         if (dxCalcView > 0) { if (y >= 168 && y <= 205 && x >= 18 && x <= 158) dxCalcView = (dxCalcView == 1) ? 2 : 1; else dxCalcView = 0; DrawFmList(); return; }

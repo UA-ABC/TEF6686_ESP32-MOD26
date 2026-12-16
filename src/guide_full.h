@@ -48,7 +48,7 @@ void DrawFullGuidePage(uint8_t gIdx) {
         tftPrint(-1, "Werkt zonder soldeerbout of openen!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Basis: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modificatie: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -91,7 +91,7 @@ void DrawFullGuidePage(uint8_t gIdx) {
         tftPrint(-1, "Works without soldering or opening!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Base: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modification: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -304,7 +304,7 @@ case 4:
         tftPrint(-1, "Werkt zonder soldeerbout of openen!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Basis: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modificatie: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -347,7 +347,7 @@ case 4:
         tftPrint(-1, "Works without soldering or opening!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Base: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modification: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -842,7 +842,7 @@ case 18:
         tftPrint(-1, "Werkt zonder soldeerbout of openen!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Basis: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modificatie: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -885,7 +885,7 @@ case 18:
         tftPrint(-1, "Works without soldering or opening!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Base: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modification: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -1098,7 +1098,7 @@ case 4:
         tftPrint(-1, "Werkt zonder soldeerbout of openen!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "OVER FIRMWARE & AUTEURS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Basis: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modificatie: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -1141,7 +1141,7 @@ case 4:
         tftPrint(-1, "Works without soldering or opening!", 10, 185, G_GOLD, BackgroundColor, 16);
         break;
       case 29:
-        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+        tftPrint(0, "ABOUT FIRMWARE & AUTHORS (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, "Base: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
         tftPrint(-1, "Interface modification: ABC.", 10, 41, G_GOLD, BackgroundColor, 16);
         tftPrint(-1, " - Adapt. ECO 80/240 MHz (1.2 s)", 10, 59, G_DX, BackgroundColor, 16);
@@ -2077,7 +2077,7 @@ case 18:
       tftPrint(-1, "Працює без розборки і паяльника!", 10, 185, G_GOLD, BackgroundColor, 16);
       break;
     case 29:
-      tftPrint(0, "ПРО ПРОШИВКУ ТА АВТОРІВ (MOD 26)", 160, 2, G_GOLD, BackgroundColor, 16);
+      tftPrint(0, "ПРО ПРОШИВКУ ТА АВТОРІВ (MOD 27)", 160, 2, G_GOLD, BackgroundColor, 16);
       tftPrint(-1, "База: TEF6686_ESP32 v2.20 (PE5PVB).", 10, 24, ActiveColor, BackgroundColor, 16);
       tftPrint(-1, "Модифікація інтерфейсу: АВС.", 10, 41, G_GOLD, BackgroundColor, 16);
       tftPrint(-1, " - Адапт. ЕКО 80/240 МГц (1.2 с)", 10, 59, G_DX, BackgroundColor, 16);

@@ -1850,8 +1850,8 @@ void DrawSeaBattlePage() {
     }
 
     // Правая панель (X=288): режим экрана и подсказка
-    tftPrint(0, sbView ? tr3("ПОЛЕ", "VELD", "ENEMY") : tr3("МОЯ", "MIJN", "MY"), 291, 68, TFT_GREEN, BackgroundColor, 16);
-    tftPrint(0, sbView ? tr3("ВОРОГА", "VIJAND", "ENEMY") : tr3("ЕСКАДРА", "VLOOT", "FLEET"), 291, 92, TFT_GREEN, BackgroundColor, 16);
+    tftPrint(0, sbView ? tr3("ПОЛЕ", "VELD", "ENEMY") : tr3("МІЙ", "MIJN", "MY"), 291, 68, TFT_GREEN, BackgroundColor, 16);
+    tftPrint(0, sbView ? tr3("ВОРОГА", "VIJAND", "ENEMY") : tr3("ФЛОТ", "VLOOT", "FLEET"), 291, 92, TFT_GREEN, BackgroundColor, 16);
     tftPrint(0, "10x10", 291, 116, SecondaryColor, BackgroundColor, 16);
   }
 }
@@ -2265,7 +2265,165 @@ const char* tr3(const char* ua, const char* nl, const char* en) {
   if (strcmp(myLanguage[language][0], "Nederlands") == 0) return nl;
   return en;
 }
-void DrawFmList() {
+// === 4 ЖИВЫХ ДЕКОРАТИВНЫХ И ТЕСТОВЫХ ЭКРАНА (СТР. 2..5 КНИГИ) ===
+uint8_t lcdTestMode = 0;
+int16_t plasmaTouchX = -1, plasmaTouchY = -1;
+uint32_t plasmaTouchMs = 0;
+uint8_t vuPeak[9] = {0};
+
+void drawSingleJelly(int cx, int cy, int baseRx, int baseRy, int tentLen, float phase, uint16_t hue, bool erase) {
+  float pulse = sinf(phase);
+  int rx = baseRx + (int)(pulse * (baseRx * 0.16f));
+  int ry = baseRy - (int)(pulse * (baseRy * 0.14f));
+  uint16_t cRim = erase ? TFT_BLACK : HSVtoRGB565((hue + 85) % 360, 1.0f, 1.0f);
+  uint16_t cEye = erase ? TFT_BLACK : TFT_WHITE;
+
+  for (int k = -3; k <= 3; k++) {
+    int tx0 = cx + k * (rx / 4), ty0 = cy + 2;
+    uint16_t tCol = erase ? TFT_BLACK : HSVtoRGB565((hue + 18 * abs(k) + 45) % 360, 1.0f, 1.0f);
+    int px = tx0, py = ty0, len = (k == 0) ? tentLen : (tentLen - abs(k) * (tentLen / 9));
+    for (int s = 1; s <= 7; s++) {
+      int ny = ty0 + (len * s) / 7;
+      int nx = tx0 + (int)(sinf(phase - s * 0.6f + k * 0.45f) * (3.5f + s * 0.9f));
+      tft.drawLine(px, py, nx, ny, tCol);
+      if (abs(k) <= 1) tft.drawLine(px + 1, py, nx + 1, ny, cRim);
+      px = nx; py = ny;
+    }
+  }
+  for (int dy = -ry; dy <= 2; dy++) {
+    float norm = (float)dy / (float)ry;
+    int hw = (int)(rx * sqrtf(max(0.0f, 1.0f - norm * norm)));
+    uint16_t rowCol = erase ? TFT_BLACK : HSVtoRGB565((hue + (dy + ry) * 2) % 360, 0.92f, 1.0f);
+    tft.drawFastHLine(cx - hw, cy + dy, hw * 2 + 1, rowCol);
+  }
+  tft.drawFastHLine(cx - rx, cy + 2, rx * 2 + 1, cRim);
+  tft.drawFastHLine(cx - rx + 2, cy + 3, rx * 2 - 3, cEye);
+  if (baseRx >= 34) { tft.drawCircle(cx - 11, cy - 9, 5, cEye); tft.drawCircle(cx + 11, cy - 9, 5, cEye); }
+  else { tft.drawCircle(cx - 7, cy - 6, 3, cEye); tft.drawCircle(cx + 7, cy - 6, 3, cEye); }
+}
+
+void DrawLavaScreen(bool fullInit) {
+  if (!fmListOpen) return;
+  static float phase = 0.0f, oldPhase = 0.0f;
+  static int ox1 = 112, oy1 = 76, ox2 = 232, oy2 = 104;
+  static uint16_t hue = 175; static uint8_t hueTick = 0; static uint32_t lastJellyMs = 0;
+  if (fullInit) {
+    tft.fillRect(0, 0, 320, 211, TFT_BLACK);
+    ox1 = 112 + (int)(sinf(phase * 0.32f) * 16.0f);
+    oy1 = 76  + (int)(cosf(phase * 0.45f) * 14.0f);
+    ox2 = 232 + (int)(cosf(phase * 0.28f) * 14.0f);
+    oy2 = 104 + (int)(sinf(phase * 0.42f) * 15.0f);
+    oldPhase = phase;
+  }
+  if (!fullInit && (millis() - lastJellyMs < 75)) return;
+  lastJellyMs = millis();
+
+  if (!fullInit) {
+    drawSingleJelly(ox1, oy1, 44, 30, 92, oldPhase, hue, true);
+    drawSingleJelly(ox2, oy2, 28, 20, 64, oldPhase + 1.8f, hue, true);
+  }
+  phase += 0.14f; hueTick++;
+  if (hueTick >= 3) { hueTick = 0; hue = (hue + 1) % 360; }
+
+  int nx1 = 112 + (int)(sinf(phase * 0.32f) * 16.0f);
+  int ny1 = 76  + (int)(cosf(phase * 0.45f) * 14.0f);
+  int nx2 = 232 + (int)(cosf(phase * 0.28f) * 14.0f);
+  int ny2 = 104 + (int)(sinf(phase * 0.42f) * 15.0f);
+
+  drawSingleJelly(nx1, ny1, 44, 30, 92, phase, hue, false);
+  drawSingleJelly(nx2, ny2, 28, 20, 64, phase + 1.8f, (hue + 120) % 360, false);
+
+  ox1 = nx1; oy1 = ny1; ox2 = nx2; oy2 = ny2; oldPhase = phase;
+}
+void DrawLcdTestScreen(bool fullInit) {
+  static uint16_t hue = 0; static uint32_t lastHueMs = 0;
+  if (lcdTestMode == 0) {
+    if (!fullInit && (millis() - lastHueMs < 55)) return;
+    lastHueMs = millis();
+    uint16_t c = HSVtoRGB565(hue, 1.0f, 1.0f); hue = (hue + 6) % 360;
+    tft.fillRect(2, 2, 316, 208, c);
+    tft.fillRoundRect(42, 86, 236, 38, 6, 0x1040); tft.drawRoundRect(42, 86, 236, 38, 6, TFT_WHITE);
+    tftPrint(0, tr3("ТЕСТ RGB (ТАП / BW)", "RGB TEST (TIK / BW)", "RGB TEST (TAP / BW)"), 160, 97, TFT_WHITE, 0x1040, 16);
+    return;
+  }
+  if (!fullInit) return;
+  uint16_t cols[5] = {TFT_RED, TFT_GREEN, TFT_BLUE, TFT_WHITE, TFT_BLACK};
+  const char* names[5] = {"RED (255,0,0)", "GREEN (0,255,0)", "BLUE (0,0,255)", "WHITE (255,255,255)", "BLACK (0,0,0)"};
+  if (lcdTestMode <= 5) {
+    uint16_t bg = cols[lcdTestMode - 1]; uint16_t fg = (lcdTestMode == 4) ? TFT_BLACK : TFT_WHITE;
+    tft.fillRect(0, 0, 320, 211, bg); tftPrint(0, names[lcdTestMode - 1], 160, 96, fg, bg, 16);
+  } else {
+    tft.fillRect(0, 0, 320, 211, TFT_BLACK);
+    for (int x = 0; x < 320; x += 20) tft.drawFastVLine(x, 0, 210, 0x07F5);
+    for (int y = 0; y <= 210; y += 20) tft.drawFastHLine(0, y, 320, 0xFEA0);
+    tft.drawRect(0, 0, 320, 211, TFT_RED); tftPrint(0, "GRID 320x240 OK", 160, 96, TFT_WHITE, TFT_BLACK, 16);
+  }
+}
+
+void DrawPlasmaBallScreen(bool fullInit) {
+  static uint32_t lastPlasmaMs = 0;
+  const int cx = 160, cy = 105;
+  if (fullInit) tft.fillRect(0, 0, 320, 211, TFT_BLACK);
+  if (!fullInit && (millis() - lastPlasmaMs < 75)) return;
+  lastPlasmaMs = millis();
+
+  tft.fillRect(0, 0, 320, 211, TFT_BLACK);
+  uint16_t boltCols[6] = {0xF81F, 0x07FF, 0xFFE0, 0x07E0, 0xFD20, 0x05FF};
+  bool hasTouch = (plasmaTouchX >= 0 && (millis() - plasmaTouchMs < 900));
+  uint8_t numBolts = hasTouch ? 5 : 7;
+
+  for (uint8_t b = 0; b < numBolts; b++) {
+    int tx, ty;
+    uint16_t col = boltCols[(b + (millis() / 150)) % 6];
+    if (hasTouch && b == 0) {
+      tx = constrain(plasmaTouchX, 4, 315);
+      ty = constrain(plasmaTouchY, 4, 206);
+      col = TFT_WHITE;
+    } else {
+      uint8_t side = random(0, 4);
+      if (side == 0) { tx = random(4, 316); ty = 4; }
+      else if (side == 1) { tx = random(4, 316); ty = 206; }
+      else if (side == 2) { tx = 4; ty = random(4, 207); }
+      else { tx = 315; ty = random(4, 207); }
+    }
+    int px = cx, py = cy;
+    for (uint8_t s = 1; s <= 7; s++) {
+      int nx = cx + ((tx - cx) * s) / 7;
+      int ny = cy + ((ty - cy) * s) / 7;
+      if (s < 7) { nx += random(-14, 15); ny += random(-12, 13); }
+      tft.drawLine(px, py, nx, ny, col);
+      if (hasTouch && b == 0) tft.drawLine(px + 1, py, nx + 1, ny, 0x07FF);
+      px = nx; py = ny;
+    }
+    tft.fillCircle(tx, ty, (hasTouch && b == 0) ? 4 : 2, col);
+  }
+  tft.fillCircle(cx, cy, 14, 0x3010); tft.drawCircle(cx, cy, 14, 0xF81F);
+  tft.fillCircle(cx, cy, 8, 0x05FF); tft.fillCircle(cx, cy, 4, TFT_WHITE);
+}
+void DrawMusicVizScreen(bool fullInit) {
+  static uint32_t lastVizMs = 0;
+  if (fullInit) {
+    tft.fillRect(0, 0, 320, 211, 0x0842); tft.drawRoundRect(2, 2, 316, 207, 6, 0x05FF);
+    tftPrint(0, tr3("ЕКВАЛАЙЗЕР / ЦВІТОМУЗИКА", "EQUALIZER / LICHTORGEL", "EQUALIZER / COLOR MUSIC"), 160, 8, 0x05FF, 0x0842, 16);
+    for (uint8_t i = 0; i < 9; i++) vuPeak[i] = 0;
+  }
+  if (!fullInit && (millis() - lastVizMs < 55)) return;
+  lastVizMs = millis();
+  int lvl = (band < BAND_GAP) ? MStatus : (SStatus / 8);
+  if (SQ || seek) lvl = 0;
+  lvl = constrain(lvl, 0, 120);
+  uint16_t barCols[9] = {0x07E0, 0x07F5, 0x05FF, 0x03FF, 0xFEA0, 0xFFE0, 0xFD20, 0xF81F, TFT_RED};
+  for (uint8_t i = 0; i < 9; i++) {
+    uint16_t x = 16 + i * 33;
+    int jitter = (lvl > 4) ? random(-18, 24) : 0;
+    int h = constrain(map(lvl + jitter, 0, 120, 4, 152), 4, 152);
+    if (h > vuPeak[i]) vuPeak[i] = h; else if (vuPeak[i] > 4) vuPeak[i] -= 3;
+    tft.fillRect(x, 32, 24, 156 - h, 0x0842); tft.fillRect(x, 188 - h, 24, h, barCols[i]);
+    tft.drawFastHLine(x, 188 - vuPeak[i], 24, TFT_WHITE); tft.drawFastHLine(x, 189 - vuPeak[i], 24, TFT_WHITE);
+  }
+  char mStr[40]; snprintf(mStr, sizeof(mStr), "MOD: %d%%  |  SIG: %d.%d dB", (band < BAND_GAP ? MStatus : 0), SStatus / 10, abs(SStatus % 10));
+  tft.fillRect(30, 191, 260, 16, 0x0842); tftPrint(0, mStr, 160, 191, 0xFEA0, 0x0842, 16);
+}void DrawFmList() {
   tft.fillScreen(BackgroundColor);
 
     if (fmListPage == 0) {
@@ -2278,47 +2436,28 @@ void DrawFmList() {
     tftPrint(-1, tr3("   ПОГОДУ: ВИЙМАТИ РОЗ'ЄМ (СТАТИКА).", "   WEER: STEKKER UIT (STATISCH).", "   WEATHER: UNPLUG JACK (STATIC)."), 14, 124, PrimaryColor, BackgroundColor, 16);
     tftPrint(-1, tr3("3. ПРИ ВИХОДІ З ДОМУ ТА ПРОСТОЇ:", "3. BIJ VERTREK OF STILSTAND:", "3. WHEN LEAVING OR IDLE:"), 14, 150, PrimaryColor, BackgroundColor, 16);
     tftPrint(-1, tr3("   ВІД'ЄДНУВАТИ КАБЕЛЬ ВІД РАДІО!", "   ANTENNEKABEL LOSKOPPELEN!", "   UNPLUG ANTENNA FROM RADIO!"), 14, 170, ActiveColor, BackgroundColor, 16);
-  } else if (fmListPage <= 9) {
-        const char* titles[] = {
-      tr3("FM БЛИЖНІ: ЖИТОМИР / БЕРДИЧІВ", "FM LOKAAL: ZHYTOMYR / BERDYCHIV", "FM LOCAL: ZHYTOMYR / BERDYCHIV"),
-      tr3("FM СЕРЕДНІ: ВІННИЦЯ / ОБЛАСТЬ", "FM REGIONAAL: VINNYTSIA / REGIO", "FM REGIONAL: VINNYTSIA / REGION"),
-      tr3("FM РЕГІОН: ОБЛАСТЬ ТА СУСІДИ", "FM REGIO: OMLIGGENDE REGIO'S", "FM REGION: NEIGHBORING REGIONS"),
-      tr3("FM ДАЛЬНІЙ DX: КИЇВ/РІВНЕ/ХМЕЛЬН", "FM VERRE DX: KYIV/RIVNE/KHMELN.", "FM LONG DX: KYIV/RIVNE/KHMELN."),
+  } else if (fmListPage == 1) { DrawLavaScreen(true); }
+  else if (fmListPage == 2) { DrawLcdTestScreen(true); }
+  else if (fmListPage == 3) { DrawPlasmaBallScreen(true); }
+  else if (fmListPage == 4) { DrawMusicVizScreen(true); }
+  else if (fmListPage <= 9) {
+    const char* titles[] = {
       tr3("КВ ДЕНЬ (09-18г) АЗІЯ/СХІД", "KG OVERDAG (09-18u) AZIE/OOST", "SW DAYTIME (09-18h) ASIA/EAST"),
       tr3("КВ ВЕЧІР/НІЧ (16-07г) ЄВРОПА", "KG AVOND/NACHT (16-07u) EUROPA", "SW EVENING/NIGHT (16-07h) EUROPE"),
       tr3("СВ ТА ДВ МОВЛЕННЯ (ТОЧНИЙ ЧАС)", "MG & LG OMROEP (EXACTE TIJD)", "MW & LW BROADCAST (EXACT TIME)"),
       tr3("SOS МОРСЬКІ, АВІА ТА МАЯКИ", "SOS MARITIEM, LUCHT & BAKENS", "SOS MARITIME, AIR & BEACONS"),
       tr3("МЕТРОВІ ДІАПАЗОНИ КХ (13-60 м)", "KG METERBANDEN (13-60 m)", "SW METER BANDS (13-60 m)")
     };
-    
-    uint8_t listIdx = fmListPage - 1;
+    uint8_t listIdx = fmListPage - 5;
     tftPrint(0, titles[listIdx], 160, 2, ActiveColor, BackgroundColor, 16);
-
-    if (listIdx < 4) {
-      for (uint8_t row = 0; row < 8; row++) {
-        uint16_t y = 22 + row * 23;
-        uint8_t idxL = listIdx * 16 + row * 2;
-        uint8_t idxR = idxL + 1;
-        bool selL = (bookSelIdx == row * 2);
-        bool selR = (bookSelIdx == row * 2 + 1);
-        if (selL) { tft.fillRect(2, y, 156, 21, 0x381F); tft.drawRect(2, y, 156, 21, TFT_WHITE); }
-        else tft.drawRect(2, y, 156, 21, PrimaryColor);
-        tftPrint(-1, fmStations[idxL].name, 8, y + 3, selL ? TFT_WHITE : PrimaryColor, selL ? 0x381F : BackgroundColor, 16);
-
-        if (selR) { tft.fillRect(162, y, 156, 21, 0x381F); tft.drawRect(162, y, 156, 21, TFT_WHITE); }
-        else tft.drawRect(162, y, 156, 21, PrimaryColor);
-        tftPrint(-1, fmStations[idxR].name, 168, y + 3, selR ? TFT_WHITE : PrimaryColor, selR ? 0x381F : BackgroundColor, 16);
-      }
-    } else {
-      for (uint8_t row = 0; row < 8; row++) {
-        uint8_t idx = 64 + (listIdx - 4) * 8 + row;
-        if (fmStations[idx].freq == 0) break;
-        uint16_t y = 22 + row * 23;
-        bool sel = (bookSelIdx == row);
-        if (sel) { tft.fillRect(2, y, 316, 21, 0x381F); tft.drawRect(2, y, 316, 21, TFT_WHITE); }
-        else tft.drawRect(2, y, 316, 21, PrimaryColor);
-        tftPrint(-1, fmStations[idx].name, 8, y + 3, sel ? TFT_WHITE : PrimaryColor, sel ? 0x381F : BackgroundColor, 16);
-      }
+    for (uint8_t row = 0; row < 8; row++) {
+      uint8_t idx = 64 + listIdx * 8 + row;
+      if (fmStations[idx].freq == 0) break;
+      uint16_t y = 22 + row * 23;
+      bool sel = (bookSelIdx == row);
+      if (sel) { tft.fillRect(2, y, 316, 21, 0x381F); tft.drawRect(2, y, 316, 21, TFT_WHITE); }
+      else tft.drawRect(2, y, 316, 21, PrimaryColor);
+      tftPrint(-1, fmStations[idx].name, 8, y + 3, sel ? TFT_WHITE : PrimaryColor, sel ? 0x381F : BackgroundColor, 16);
     }
   } else if (fmListPage >= PAGE_GUIDE_START && fmListPage < PAGE_DAVINCI) {
     DrawFullGuidePage(fmListPage - PAGE_GUIDE_START);
@@ -2831,7 +2970,7 @@ void setup() {
     Wire.write(ConverterSet & (0xFF));
     Wire.endTransmission();
   }
-  // === ПРИВЕТСТВЕННОЕ ОКНО КАСТОМНОГО МОДА MOD 26 ===
+  // === ПРИВЕТСТВЕННОЕ ОКНО КАСТОМНОГО МОДА MOD 27 ===
   tft.fillScreen(BackgroundColor);
   tft.drawRoundRect(2, 2, 316, 236, 6, 0xFEA0);
   tft.drawRoundRect(4, 4, 312, 232, 4, 0x9B20);
@@ -2856,11 +2995,11 @@ void setup() {
   tft.drawFastHLine(px - 7, py + 39, 15, TFT_RED);
   tft.drawCircle(px - 2, py + 32, 2, TFT_RED);
   tft.drawCircle(px + 2, py + 32, 2, TFT_RED);
-  tftPrint(0, "MOD 26", px, py + 51, 0xFEA0, BackgroundColor, 16);
+  tftPrint(0, "MOD 27", px, py + 51, 0xFEA0, BackgroundColor, 16);
 
-  tftPrint(0, tr3("DX - ЕКО 240/80 МГц", "DX - ECO 240/80 MHz", "DX - ECO 240/80 MHz"), 160, 76, 0xFEA0, BackgroundColor, 16);
-  tftPrint(0, "FreeRTOS NOR Flash", 160, 102, ActiveColor, BackgroundColor, 16);
-  tftPrint(0, "<0xFF> // SYS::DSP::NVS", 160, 128, 0xFFDF, BackgroundColor, 16);
+  tftPrint(0, tr3("DX - ЕКО 240/80 МГц", "DX - ECO 240/80 MHz", "DX - ECO 240/80 MHz"), 160, 86, 0xFEA0, BackgroundColor, 16);
+  tftPrint(0, "FreeRTOS NOR Flash", 160, 118, ActiveColor, BackgroundColor, 16);
+  
 
   int cx = 280, cy = 108;
   tft.drawCircle(cx, cy, 20, 0x9B20);
@@ -3021,104 +3160,121 @@ void DrawRetroScale(bool fullRedraw = true) {
 
 bool cpuEco80 = false;
 bool vfoDialActive = false;
+bool vfoVolMode = false;
+int16_t emgVolVal = 75;
 int16_t vfoWheelAngle = 0;
 uint32_t vfoLastSignalMs = 0;
 
+void applyEmergencyVolume() {
+  int8_t dbOffset = (emgVolVal <= 100) ? (int8_t)(((emgVolVal - 100) * 36) / 100) : (int8_t)(emgVolVal - 100);
+  int16_t finalDb = (int16_t)VolSet + dbOffset;
+  if (finalDb > 10) finalDb = 10;
+  if (finalDb < -60) finalDb = -60;
+  radio.setVolume((int8_t)finalDb);
+}
+
 void drawVfoSignalOnly() {
-  tft.fillRect(216, 33, 80, 26, 0x1082);
+  tft.fillRect(216, 33, 80, 26, 0x1880);
   char sStr[24];
   snprintf(sStr, sizeof(sStr), "%d.%d dB", SStatus / 10, abs(SStatus % 10));
-  tftPrint(1, sStr, 292, 39, TFT_GREEN, 0x1082, 16);
+  tftPrint(1, sStr, 292, 39, 0x07E0, 0x1880, 16);
 }
 
 void drawVfoHeader() {
-  tft.fillRect(24, 32, 192, 28, 0x1082);
+  tft.fillRect(24, 32, 192, 28, 0x1880);
   char fStr[32];
   if (band == BAND_FM) snprintf(fStr, sizeof(fStr), "%d.%02d MHz", frequency / 100, frequency % 100);
   else if (band == BAND_OIRT) snprintf(fStr, sizeof(fStr), "%d.%02d MHz", frequency_OIRT / 100, frequency_OIRT % 100);
   else snprintf(fStr, sizeof(fStr), "%u kHz", frequency_AM);
-  tftPrint(-1, fStr, 30, 34, ActiveColor, 0x1082, 28);
+  tftPrint(-1, fStr, 30, 34, 0xFEA0, 0x1880, 28);
   drawVfoSignalOnly();
 }
 
 void drawVfoWheel() {
-  int cx = 160, cy = 122, r = 44;
-  tft.fillCircle(cx, cy, r + 2, BackgroundColor);
-  tft.fillCircle(cx, cy, r, 0x2104);
-  tft.drawCircle(cx, cy, r, ActiveColor);
-  tft.drawCircle(cx, cy, r - 3, PrimaryColor);
-  for (int a = 0; a < 360; a += 30) {
-    float rad = (a + vfoWheelAngle) * 0.0174533f;
-    int x1 = cx + cosf(rad) * (r - 9);
-    int y1 = cy + sinf(rad) * (r - 9);
-    int x2 = cx + cosf(rad) * (r - 3);
-    int y2 = cy + sinf(rad) * (r - 3);
-    tft.drawLine(x1, y1, x2, y2, GreyoutColor);
+  int cx = 160, cy = 122, r = 46;
+  tft.fillCircle(cx, cy, r + 2, 0x1040);
+  if (!vfoVolMode) {
+    tft.fillCircle(cx, cy, r, 0x2920);
+    tft.drawCircle(cx, cy, r, 0xFEA0);
+    tft.drawCircle(cx, cy, r - 1, 0xFEA0);
+    tft.drawCircle(cx, cy, r - 4, 0x9B20);
+    for (int a = 0; a < 360; a += 30) {
+      float rad = (a + vfoWheelAngle) * 0.0174533f;
+      tft.drawLine(cx + cosf(rad) * (r - 10), cy + sinf(rad) * (r - 10), cx + cosf(rad) * (r - 4), cy + sinf(rad) * (r - 4), 0xCE59);
+    }
+    float mRad = (vfoWheelAngle - 90) * 0.0174533f;
+    int mx = cx + cosf(mRad) * (r - 15), my = cy + sinf(mRad) * (r - 15);
+    tft.fillCircle(mx, my, 5, 0xFFE0); tft.drawCircle(mx, my, 5, TFT_WHITE);
+    tft.fillCircle(cx, cy, 18, 0x1880); tft.drawCircle(cx, cy, 18, 0x05FF);
+    tftPrint(0, "VOL", cx, cy - 7, 0x05FF, 0x1880, 16);
+  } else {
+    bool isBoost = (emgVolVal > 100);
+    uint16_t rimCol = isBoost ? TFT_RED : 0x05FF;
+    uint16_t diskBg = isBoost ? 0x3000 : 0x0192;
+    tft.fillCircle(cx, cy, r, diskBg);
+    tft.drawCircle(cx, cy, r, rimCol); tft.drawCircle(cx, cy, r - 1, rimCol); tft.drawCircle(cx, cy, r - 2, rimCol);
+    tft.drawCircle(cx, cy, r - 5, isBoost ? 0xF800 : 0x07FF);
+    if (!isBoost) {
+      char vBuf[12]; snprintf(vBuf, sizeof(vBuf), "%d%%", emgVolVal);
+      tftPrint(0, vBuf, cx, cy - 16, TFT_WHITE, diskBg, 28);
+      tftPrint(0, tr3("ЗВУК", "GELUID", "VOL"), cx, cy + 14, 0x07FF, diskBg, 16);
+    } else {
+      tftPrint(0, "100%", cx, cy - 28, 0xFFE0, diskBg, 16);
+      char bBuf[12]; snprintf(bBuf, sizeof(bBuf), "+%d", emgVolVal - 100);
+      tftPrint(0, bBuf, cx, cy - 11, TFT_RED, diskBg, 28);
+      tftPrint(0, "dB", cx, cy + 18, TFT_WHITE, diskBg, 16);
+    }
   }
-  float mRad = (vfoWheelAngle - 90) * 0.0174533f;
-  int mx = cx + cosf(mRad) * (r - 16);
-  int my = cy + sinf(mRad) * (r - 16);
-  tft.fillCircle(mx, my, 6, TFT_YELLOW);
-  tft.drawCircle(mx, my, 6, TFT_WHITE);
 }
-
 void drawVfoDial() {
-  tft.fillRoundRect(12, 8, 296, 224, 8, BackgroundColor);
-  tft.drawRoundRect(12, 8, 296, 224, 8, ActiveColor);
-  tft.drawRoundRect(13, 9, 294, 222, 7, ActiveColor);
-  tftPrint(0, tr3("ПРОГРАМНИЙ ВАЛКОДЕР", "VIRTUELE AFSTEMKNOP", "VIRTUAL VFO DIAL"), 160, 13, ActiveColor, BackgroundColor, 16);
-
-  tft.fillRoundRect(22, 30, 276, 32, 5, 0x1082);
-  tft.drawRoundRect(22, 30, 276, 32, 5, PrimaryColor);
+  const uint16_t DV_BG = 0x1040, DV_GOLD = 0xFEA0, DV_BRONZE = 0x9B20, DV_CYAN = 0x05FF;
+  tft.fillRect(0, 0, 320, 240, DV_BG);
+  tft.drawRoundRect(0, 0, 320, 240, 6, DV_GOLD);
+  tft.drawRoundRect(2, 2, 316, 236, 4, DV_BRONZE);
+  tft.fillCircle(6, 6, 2, DV_GOLD); tft.fillCircle(313, 6, 2, DV_GOLD);
+  tft.fillCircle(6, 233, 2, DV_GOLD); tft.fillCircle(313, 233, 2, DV_GOLD);
+  if (!vfoVolMode) tftPrint(0, tr3("ПРОГРАМНИЙ ВАЛКОДЕР", "VIRTUELE AFSTEMKNOP", "VIRTUAL VFO DIAL"), 160, 8, DV_GOLD, DV_BG, 16);
+  else tftPrint(0, tr3("ЦИФРОВА ГУЧНІСТЬ", "DIGITAAL VOLUME", "DIGITAL VOLUME"), 160, 8, (emgVolVal > 100) ? TFT_RED : DV_CYAN, DV_BG, 16);
+  tft.fillRoundRect(12, 28, 296, 34, 5, 0x1880); tft.drawRoundRect(12, 28, 296, 34, 5, DV_GOLD);
   drawVfoHeader();
-
-  tft.fillRoundRect(22, 74, 82, 42, 6, 0x18E3); tft.drawRoundRect(22, 74, 82, 42, 6, PrimaryColor);
-  tftPrint(0, "<< -10", 63, 87, PrimaryColor, 0x18E3, 16);
-  tft.fillRoundRect(22, 124, 82, 42, 6, 0x18E3); tft.drawRoundRect(22, 124, 82, 42, 6, ActiveColor);
-  tftPrint(0, "< -1", 63, 137, ActiveColor, 0x18E3, 16);
-
-  tft.fillRoundRect(216, 74, 82, 42, 6, 0x18E3); tft.drawRoundRect(216, 74, 82, 42, 6, PrimaryColor);
-  tftPrint(0, "+10 >>", 257, 87, PrimaryColor, 0x18E3, 16);
-  tft.fillRoundRect(216, 124, 82, 42, 6, 0x18E3); tft.drawRoundRect(216, 124, 82, 42, 6, ActiveColor);
-  tftPrint(0, "+1 >", 257, 137, ActiveColor, 0x18E3, 16);
-
+  tft.fillRoundRect(12, 74, 90, 42, 6, 0x0190); tft.drawRoundRect(12, 74, 90, 42, 6, DV_CYAN); tftPrint(0, "<< -10", 57, 87, DV_CYAN, 0x0190, 16);
+  tft.fillRoundRect(12, 124, 90, 42, 6, 0x0190); tft.drawRoundRect(12, 124, 90, 42, 6, DV_CYAN); tftPrint(0, "< -1", 57, 137, TFT_WHITE, 0x0190, 16);
+  tft.fillRoundRect(218, 74, 90, 42, 6, 0x0240); tft.drawRoundRect(218, 74, 90, 42, 6, 0x07E0); tftPrint(0, "+10 >>", 263, 87, 0x07E0, 0x0240, 16);
+  tft.fillRoundRect(218, 124, 90, 42, 6, 0x0240); tft.drawRoundRect(218, 124, 90, 42, 6, 0x07E0); tftPrint(0, "+1 >", 263, 137, TFT_WHITE, 0x0240, 16);
   drawVfoWheel();
-
-  tft.fillRoundRect(22, 180, 94, 40, 6, 0x18E3); tft.drawRoundRect(22, 180, 94, 40, 6, ActiveColor);
-  tftPrint(0, tr3("ЧАСТОТА", "FREQ", "FREQ"), 69, 192, ActiveColor, 0x18E3, 16);
-
-  tft.fillRoundRect(124, 180, 92, 40, 6, 0x18E3); tft.drawRoundRect(124, 180, 92, 40, 6, PrimaryColor);
-  tftPrint(0, tr3("КРОК", "STAP", "STEP"), 170, 192, PrimaryColor, 0x18E3, 16);
-
-  tft.fillRoundRect(224, 180, 74, 40, 6, 0x0260); tft.drawRoundRect(224, 180, 74, 40, 6, TFT_GREEN);
-  tftPrint(0, "OK", 261, 192, TFT_WHITE, 0x0260, 16);
+  tft.fillRoundRect(12, 182, 102, 42, 6, 0x2920); tft.drawRoundRect(12, 182, 102, 42, 6, DV_GOLD); tftPrint(0, tr3("ЧАСТОТА", "FREQ", "FREQ"), 63, 195, DV_GOLD, 0x2920, 16);
+  uint16_t midBg = vfoVolMode ? 0x0192 : 0x1880; uint16_t midBrd = vfoVolMode ? DV_CYAN : DV_GOLD;
+  tft.fillRoundRect(122, 182, 96, 42, 6, midBg); tft.drawRoundRect(122, 182, 96, 42, 6, midBrd);
+  tftPrint(0, vfoVolMode ? "NORM" : tr3("КРОК", "STAP", "STEP"), 170, 195, vfoVolMode ? TFT_WHITE : DV_CYAN, midBg, 16);
+  tft.fillRoundRect(226, 182, 82, 42, 6, 0x0260); tft.drawRoundRect(226, 182, 82, 42, 6, 0x07E0); tftPrint(0, "OK", 267, 195, TFT_WHITE, 0x0260, 16);
 }
-
-void openVfoDial() {
-  vfoDialActive = true;
-  drawVfoDial();
-}
-
-void closeVfoDial() {
-  vfoDialActive = false;
-  tft.fillScreen(BackgroundColor);
-  lastDrawnBand = 255;
-  BuildDisplay();
-  SelectBand();
-  ShowFreq(0);
-  ScreensaverTimerRestart();
-}
+void toggleVfoVolMode() { vfoVolMode = !vfoVolMode; drawVfoDial(); }
+void openVfoDial() { vfoDialActive = true; vfoVolMode = false; drawVfoDial(); }
+void closeVfoDial() { vfoDialActive = false; vfoVolMode = false; tft.fillScreen(BackgroundColor); lastDrawnBand = 255; BuildDisplay(); SelectBand(); ShowFreq(0); ScreensaverTimerRestart(); }
 
 void stepVfoDial(int steps) {
   tottimer = millis();
   if (screensavertriggered) WakeToSleep(false);
   if (steps == 0) return;
-  uint8_t prevMode = tunemode;
-  tunemode = TUNE_MAN;
-  int cnt = abs(steps);
-  for (int i = 0; i < cnt; i++) {
-    if (steps > 0) TuneUp(); else TuneDown();
+  if (vfoVolMode) {
+    bool wasBoost = (emgVolVal > 100);
+    if (emgVolVal >= 100 && steps > 0) emgVolVal += (steps >= 10) ? 1 : steps;
+    else if (emgVolVal > 100 && steps < 0) emgVolVal += (steps <= -10) ? -1 : steps;
+    else { emgVolVal += steps; if (emgVolVal > 100 && steps >= 10) emgVolVal = 100; }
+    if (emgVolVal < 0) emgVolVal = 0;
+    if (emgVolVal > 110) emgVolVal = 110;
+    applyEmergencyVolume();
+    bool nowBoost = (emgVolVal > 100);
+    if (wasBoost != nowBoost) {
+      tft.fillRect(36, 6, 248, 20, 0x1040);
+      tftPrint(0, tr3("ЦИФРОВА ГУЧНІСТЬ", "DIGITAAL VOLUME", "DIGITAL VOLUME"), 160, 8, nowBoost ? TFT_RED : 0x05FF, 0x1040, 16);
+    }
+    drawVfoWheel();
+    ScreensaverTimerRestart();
+    return;
   }
+  uint8_t prevMode = tunemode; tunemode = TUNE_MAN;
+  for (int i = 0; i < abs(steps); i++) { if (steps > 0) TuneUp(); else TuneDown(); }
   tunemode = prevMode;
   vfoWheelAngle = (vfoWheelAngle + steps * 18 + 3600) % 360;
   StoreFrequency();
@@ -3127,9 +3283,7 @@ void stepVfoDial(int steps) {
     else if (band == BAND_OIRT) DataPrint("M0\nT" + String(frequency_OIRT * 10) + "\n");
     else DataPrint("M1\nT" + String(frequency_AM) + "\n");
   }
-  drawVfoHeader();
-  drawVfoWheel();
-  ScreensaverTimerRestart();
+  drawVfoHeader(); drawVfoWheel(); ScreensaverTimerRestart();
 }
 bool bandPopupActive = false;
 uint8_t bandPopupIdx = 0;
@@ -3184,7 +3338,7 @@ void loop() {
   bool busyNow = (rotary != 0 || seek || scandxmode ||
                   digitalRead(BANDBUTTON) == LOW || digitalRead(ROTARY_BUTTON) == LOW ||
                   digitalRead(MODEBUTTON) == LOW || digitalRead(BWBUTTON) == LOW ||
-                  (fmListOpen && (fmListPage == PAGE_MYFM_START + 4 + getActiveFmPages() || fmListPage == PAGE_MYFM_START + getActiveFmPages())));
+                  (fmListOpen && ((fmListPage >= 1 && fmListPage <= 4) || fmListPage == PAGE_MYFM_START + 4 + getActiveFmPages() || fmListPage == PAGE_MYFM_START + getActiveFmPages())));
 
   if (millis() < 2500UL || busyNow) {
     lastUserActMs = millis();
@@ -3239,18 +3393,24 @@ void loop() {
       touch_detect = false;       // Reset the touch detection flag
     }
   }
-extern bool pinLockActive;
-  extern bool freqPadActive;
   extern void handlePinEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn);
   extern void handleFreqPadEncoder(int dir, bool pressBtn, bool backBtn, bool exitBtn);
 
   if (fmListOpen) {
+    if (fmListPage == 1) DrawLavaScreen(false);
+    else if (fmListPage == 2 && lcdTestMode == 0) DrawLcdTestScreen(false);
+    else if (fmListPage == 3) DrawPlasmaBallScreen(false);
+    else if (fmListPage == 4) {
+      if (band < BAND_GAP) radio.getStatus(SStatus, USN, WAM, OStatus, BW, MStatus, CN);
+      else radio.getStatusAM(SStatus, USN, WAM, OStatus, BW, MStatus, CN);
+      DrawMusicVizScreen(false);
+    }
 uint8_t totP = getTotalBookPages();
     uint8_t fmP = getActiveFmPages();
     uint8_t radarP = PAGE_MYFM_START + fmP;
     uint8_t morseP = PAGE_MYFM_START + 3 + fmP;
     uint8_t seaP = PAGE_MYFM_START + 4 + fmP;
-    bool isListPage = (fmListPage >= 1 && fmListPage <= 9);
+    bool isListPage = (fmListPage >= 5 && fmListPage <= 9);
     bool isMyFmPage = (fmListPage >= PAGE_MYFM_START && fmListPage < (PAGE_MYFM_START + fmP));
 
     if (rotary != 0) {
@@ -3304,7 +3464,7 @@ uint8_t totP = getTotalBookPages();
         delay(20);
       }
       if (!longBw) {
-        if (fmListPage == radarP) { bookSelIdx = (bookSelIdx < 0) ? 0 : -1; DrawFmList(); } else if (fmListPage == PAGE_CALENDAR) { calMonth = (calMonth + 1) % 24; DrawFmList(); } else if (fmListPage == PAGE_MYFM_START + 1 + fmP) { fmListPage = PAGE_MYFM_START + 2 + fmP; DrawFmList(); } else if (fmListPage == PAGE_MYFM_START + 2 + fmP) { fmListPage = PAGE_MYFM_START + 1 + fmP; DrawFmList(); }
+        if (fmListPage == 2) { lcdTestMode = (lcdTestMode + 1) % 7; DrawLcdTestScreen(true); return; } else if (fmListPage == radarP) { bookSelIdx = (bookSelIdx < 0) ? 0 : -1; DrawFmList(); } else if (fmListPage == PAGE_CALENDAR) { calMonth = (calMonth + 1) % 24; DrawFmList(); } else if (fmListPage == PAGE_MYFM_START + 1 + fmP) { fmListPage = PAGE_MYFM_START + 2 + fmP; DrawFmList(); } else if (fmListPage == PAGE_MYFM_START + 2 + fmP) { fmListPage = PAGE_MYFM_START + 1 + fmP; DrawFmList(); }
         if (fmListPage == seaP && sbState == 0) { sbView = sbView ? 0 : 1; DrawFmList(); } else {
           bookSelIdx = (bookSelIdx < 0) ? 0 : -1;
           if (bookSelIdx < 0) userFmClearMode = false;
@@ -3343,7 +3503,7 @@ uint8_t totP = getTotalBookPages();
         PlayMorseChar(mChars[bookSelIdx]);
         if (!wasM) radio.setUnMute();
       } else if (fmListPage == PAGE_DAVINCI && (bookSelIdx >= 0 || batPopupOpen || dxCalcView > 0 || balunView > 0 || batReserveMsg > 0)) {
-        if (batPopupOpen) { if (batBtnIdx == 0) { resetBatteryTestNow(); batBtnIdx = 1; } else { batPopupOpen = false; } }
+        if (batPopupOpen) { if (batBtnIdx == 0) { uint32_t holdB = millis(); while (digitalRead(ROTARY_BUTTON) == LOW && (millis() - holdB < 1300)) delay(25); resetBatteryTestNow(); if (millis() - holdB >= 1300) { batPrevSec = 0; batBestSec = 0; Preferences bp; bp.begin("abc_bat", false); bp.putUInt("prev", 0); bp.putUInt("best", 0); bp.end(); radio.tone(600, -3, 180); delay(200); radio.tone(420, -3, 250); delay(260); } batBtnIdx = 1; } else { batPopupOpen = false; } }
         else if (dxCalcView > 0) dxCalcView = (dxCalcView == 1) ? 2 : 0;
         else if (balunView > 0) balunView = (balunView == 1) ? 2 : 0;
         else if (batReserveMsg > 0) batReserveMsg = 0;
@@ -3359,12 +3519,12 @@ uint8_t totP = getTotalBookPages();
         else if (davinciSubPage == 1 && bookSelIdx == 3) batReserveMsg = 100; else batReserveMsg = (davinciSubPage * 6) + bookSelIdx + 1;
         DrawFmList();
       } else if (isListPage && bookSelIdx >= 0) {
-        uint8_t listIdx = fmListPage - 1;
+        uint8_t listIdx = fmListPage - 5;
         uint8_t idx = (listIdx < 4) ? (listIdx * 16 + bookSelIdx) : (64 + (listIdx - 4) * 8 + bookSelIdx);
         uint16_t f = fmStations[idx].freq;
         if (f > 0) {
           fmListOpen = false; fmListFromMenu = false; bookSelIdx = -1; lastDrawnBand = 255; tft.fillScreen(BackgroundColor);
-          if (listIdx < 4) { band = BAND_FM; frequency = f; BuildDisplay(); SelectBand(); frequency = f; radio.SetFreq(frequency); }
+          if (false) {}
           else {
             if (f < 520) { band = BAND_LW; frequency_LW = f; }
             else if (f <= 1710) { band = BAND_MW; frequency_MW = f; }
@@ -3968,10 +4128,10 @@ uint8_t totP = getTotalBookPages();
 }
 
 void GetData() {
-  if (!afscreen) ShowSignalLevel();
-    if (!BWtune && !menu && band < BAND_GAP) showPS();
+  if (!afscreen && !fmListOpen && !vfoDialActive && !bandPopupActive) ShowSignalLevel();
+    if (!BWtune && !menu && !fmListOpen && !vfoDialActive && !bandPopupActive && band < BAND_GAP) showPS();
 
-  if (band < BAND_GAP && !BWtune && !menu) {
+  if (band < BAND_GAP && !BWtune && !menu && !fmListOpen && !vfoDialActive && !bandPopupActive) {
     if (advancedRDS && !afscreen && !screenmute) ShowAdvancedRDS();
     if (afscreen && !screenmute) ShowAFEON();
     if (!afscreen) {
@@ -5847,7 +6007,13 @@ void ShowFreq(int mode) {
   }
   tuningtimer = millis();
 
-    if (band < BAND_GAP && !rdsflagreset && !screenmute && !afscreen) {
+  if (band < BAND_GAP && !screenmute && !afscreen && !advancedRDS && !fmListOpen && !vfoDialActive && !bandPopupActive && !menu && !BWtune) {
+    tft.drawRoundRect(192, 219, 108, 20, 3, ActiveColor);
+    tft.drawRoundRect(302, 219, 16, 20, 3, PrimaryColor);
+    tftPrint(0, "NOR FLASH", 246, 221, ActiveColor, BackgroundColor, 16);
+    drawBookOrEcoIcon(cpuEco80);
+  }
+  if (band < BAND_GAP && !rdsflagreset && !screenmute && !afscreen) {
     ShowRDSLogo(false);
     if (!advancedRDS) {
       FullLineSprite.fillSprite(BackgroundColor);
@@ -7263,7 +7429,7 @@ void MuteScreen(bool setting) {
     leave = true;
     tft.writecommand(0x11);
     analogWrite(CONTRASTPIN, map(ContrastSet, 0, 100, 15, 255));
-    if (band < BAND_GAP) {
+    if (fmListOpen) { DrawFmList(); } else if (vfoDialActive) { drawVfoDial(); } else if (bandPopupActive) { BuildDisplay(); SelectBand(); drawBandPopup(); } else if (band < BAND_GAP) {
       if (afscreen) {
         BuildAFScreen();
         freq_in = 0;
@@ -7966,11 +8132,44 @@ byte popupIdxToBand(uint8_t idx) {
   return BAND_SW;
 }
 
+void drawBandGlyph(uint8_t idx, int16_t cx, int16_t cy, uint16_t col, uint16_t gold) {
+  if (idx == 0) {
+    tft.drawCircle(cx - 5, cy, 6, col);
+    tft.drawCircle(cx + 5, cy, 6, gold);
+  } else if (idx == 1) {
+    tft.drawFastVLine(cx, cy - 7, 15, gold);
+    tft.drawFastHLine(cx - 8, cy - 3, 17, col);
+    tft.drawFastHLine(cx - 5, cy + 1, 11, col);
+  } else if (idx == 2) {
+    for (int i = -12; i < 12; i++) {
+      int y1 = cy - (int)(sinf(i * 0.26f) * 5.0f);
+      int y2 = cy - (int)(sinf((i + 1) * 0.26f) * 5.0f);
+      tft.drawLine(cx + i, y1, cx + i + 1, y2, col);
+    }
+  } else if (idx == 3) {
+    tft.drawLine(cx, cy - 7, cx - 4, cy + 7, gold);
+    tft.drawLine(cx, cy - 7, cx + 4, cy + 7, gold);
+    tft.drawFastHLine(cx - 3, cy + 2, 7, gold);
+    tft.drawCircle(cx, cy - 5, 5, col);
+    tft.drawCircle(cx, cy - 5, 9, col);
+  } else {
+    tft.drawFastHLine(cx - 14, cy - 7, 29, gold);
+    tft.drawLine(cx - 12, cy + 7, cx, cy - 6, col);
+    tft.drawLine(cx, cy - 6, cx + 12, cy + 7, col);
+    tft.fillCircle(cx, cy - 6, 2, TFT_YELLOW);
+  }
+}
+
 void drawBandPopup() {
-  tft.fillRoundRect(16, 24, 288, 192, 8, BackgroundColor);
-  tft.drawRoundRect(16, 24, 288, 192, 8, ActiveColor);
-  tft.drawRoundRect(17, 25, 286, 190, 7, ActiveColor);
-  tftPrint(0, tr3("ОБЕРІТЬ ДІАПАЗОН", "KIES GOLFLENGTENBAND", "SELECT BAND"), 160, 34, ActiveColor, BackgroundColor, 16);
+  const uint16_t PH_BG = 0x08A6, PH_TURQ = 0x07F5, PH_GOLD = 0xFEA0, PH_CARD = 0x0192, PH_CUR = 0x0261, PH_SEL = 0x0355;
+  tft.fillRect(0, 0, 320, 240, PH_BG);
+  tft.drawRoundRect(0, 0, 320, 240, 6, PH_TURQ);
+  tft.drawRoundRect(2, 2, 316, 236, 4, PH_GOLD);
+  tft.fillCircle(6, 6, 2, PH_GOLD); tft.fillCircle(313, 6, 2, PH_GOLD);
+  tft.fillCircle(6, 233, 2, PH_GOLD); tft.fillCircle(313, 233, 2, PH_GOLD);
+
+  tftPrint(0, tr3("ОБЕРІТЬ ДІАПАЗОН", "KIES GOLFLENGTENBAND", "SELECT BAND"), 160, 10, PH_TURQ, PH_BG, 16);
+  tft.drawFastHLine(24, 30, 272, PH_GOLD);
 
   const char* bNames[] = {
     "FM (87.5-108)",
@@ -7981,21 +8180,23 @@ void drawBandPopup() {
   };
 
   for (uint8_t i = 0; i < 5; i++) {
-    uint16_t bx = (i < 4) ? (26 + (i % 2) * 136) : 64;
-    uint16_t by = (i < 4) ? (58 + (i / 2) * 50) : 158;
-    uint16_t bw = (i < 4) ? 130 : 192;
-    uint16_t bh = 42;
+    uint16_t bx = (i < 4) ? (12 + (i % 2) * 150) : 44;
+    uint16_t by = (i < 4) ? (40 + (i / 2) * 64) : 170;
+    uint16_t bw = (i < 4) ? 146 : 232;
+    uint16_t bh = 56;
     bool isSel = (bandPopupIdx == i);
     bool isCur = (band == popupIdxToBand(i));
-    uint16_t bg = isSel ? 0x381F : (isCur ? 0x0260 : BackgroundColor);
-    uint16_t brd = isSel ? TFT_YELLOW : (isCur ? TFT_GREEN : PrimaryColor);
-    tft.fillRoundRect(bx, by, bw, bh, 6, bg);
-    tft.drawRoundRect(bx, by, bw, bh, 6, brd);
-    if (isSel) tft.drawRoundRect(bx + 1, by + 1, bw - 2, bh - 2, 5, brd);
-    tftPrint(0, bNames[i], bx + bw / 2, by + 13, isSel ? TFT_WHITE : PrimaryColor, bg, 16);
+    uint16_t bg = isSel ? PH_SEL : (isCur ? PH_CUR : PH_CARD);
+    uint16_t brd = isSel ? PH_GOLD : (isCur ? 0x07E0 : PH_TURQ);
+
+    tft.fillRoundRect(bx, by, bw, bh, 7, bg);
+    tft.drawRoundRect(bx, by, bw, bh, 7, brd);
+    if (isSel || isCur) tft.drawRoundRect(bx + 1, by + 1, bw - 2, bh - 2, 6, brd);
+
+    drawBandGlyph(i, bx + bw / 2, by + 16, isSel ? TFT_WHITE : PH_TURQ, PH_GOLD);
+    tftPrint(0, bNames[i], bx + bw / 2, by + 33, isSel ? TFT_WHITE : (isCur ? 0x07E0 : 0xFFDF), bg, 16);
   }
 }
-
 void openBandPopup() {
   bandPopupActive = true;
   bandPopupIdx = bandToPopupIdx(band);
