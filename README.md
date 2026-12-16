@@ -1,7 +1,7 @@
 # TEF6686 ESP32 — MOD 27 (ABC DX Edition)
 
 ![Downloads](https://img.shields.io/github/downloads/UA-ABC/TEF6686_ESP32-MOD26/total?style=flat-square&color=brightgreen)
-![Release](https://img.shields.io/badge/release-v2.20--MOD26-blue?style=flat-square)
+![Release](https://img.shields.io/badge/release-v2.20--MOD27-blue?style=flat-square)
 
 **Language / Мова / Taal:** [🇺🇦 Українська](#-українська-повний-опис-mod-27) • [🇬🇧 English](#-english-full-documentation-mod-27) • [🇳🇱 Nederlands](#-nederlands-volledige-documentatie-mod-27)
 
