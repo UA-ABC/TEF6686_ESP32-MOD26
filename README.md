@@ -1,6 +1,6 @@
 # TEF6686 ESP32 — MOD 27 (ABC DX Edition)
 
-![Downloads](https://img.shields.io/github/downloads/UA-ABC/TEF6686_ESP32-MOD26/total?style=flat-square&color=brightgreen)
+![Downloads](https://img.shields.io/github/downloads/UA-ABC/TEF6686_ESP32-MOD27/total?style=flat-square&color=brightgreen)
 ![Release](https://img.shields.io/badge/release-v2.20--MOD27-blue?style=flat-square)
 
 **Language / Мова / Taal:** [🇺🇦 Українська](#-українська-повний-опис-mod-27) • [🇬🇧 English](#-english-full-documentation-mod-27) • [🇳🇱 Nederlands](#-nederlands-volledige-documentatie-mod-27)
@@ -47,12 +47,12 @@
 2. **Повна чиста прошивка (`0x0000`):** зашийте `TEF6686_ESP32_MOD27_FULL_0x0000.bin` за адресою `0x0000` на чисту плату ESP32 або для повного відновлення (при першому запуску виконайте калібрування кутів екрана).
 
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "\$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "\$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 
 ### ☕ Підтримка проєкту (Україна та світ)
-[![Donatello](https://shields.io)](https://donatello.to/ua_abc)
+[![Donatello](https://img.shields.io/badge/Donatello-Support-orange?style=for-the-badge)](https://donatello.to/ua_abc)
 
 ---
 ## 🇬🇧 English: Full Documentation (MOD 27)
@@ -95,12 +95,12 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "\$HOME\Desk
 2. **Full clean flash (`0x0000`):** Flash `TEF6686_ESP32_MOD27_FULL_0x0000.bin` at `0x0000` on a blank ESP32 or for complete recovery (calibrates touchscreen corners on first boot).
 
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "\$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "\$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 
 ### ☕ Support Development
-[![Donatello](https://shields.io)](https://donatello.to/ua_abc)
+[![Donatello](https://img.shields.io/badge/Donatello-Support-orange?style=for-the-badge)](https://donatello.to/ua_abc)
 
 ---
 ## 🇳🇱 Nederlands: Volledige Documentatie (MOD 27)
@@ -143,9 +143,9 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "\$HOME\Desk
 2. **Volledige schone installatie (`0x0000`):** Flash `TEF6686_ESP32_MOD27_FULL_0x0000.bin` op `0x0000` op een lege ESP32 of voor volledig herstel (kalibreert touchscreen bij eerste keer opstarten).
 
 ```powershell
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "\$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
-python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "\$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
+python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Desktop\TEF6686_ESP32_MOD27_UPDATE_0x10000.bin"
 ```
 
 ### ☕ Ondersteun de Ontwikkeling
-[![Donatello](https://shields.io)](https://donatello.to/ua_abc)
+[![Donatello](https://img.shields.io/badge/Donatello-Support-orange?style=for-the-badge)](https://donatello.to/ua_abc)
