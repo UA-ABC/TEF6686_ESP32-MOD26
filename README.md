@@ -43,6 +43,12 @@
 
 ### Інструкція з прошивки (`.bin` файли у розділі Releases)
 
+**Якщо ви не хочете встановлювати Arduino IDE (прошивка за 1 хвилину з Робочого столу через PowerShell):**
+1. Завантажте потрібний .bin файл із розділу **Releases** просто на **Робочий стіл** (Desktop).
+2. Підключіть приймач кабелем USB до комп'ютера та відкрийте програму **PowerShell** (натисніть Win + X → **Термінал / PowerShell**).
+3. Якщо утиліта `esptool` ще не встановлена, вставте в PowerShell команду `pip install esptool` та натисніть Enter.
+4. Скопіюйте потрібну команду нижче (кнопка копіювання справа), вставте у PowerShell і натисніть Enter — перша для повної чистої прошивки ( x0000), друга для оновлення поверх старої ( x10000):
+
 1. **Оновлення поверх існуючої прошивки PE5PVB (`0x10000`):** зашийте `TEF6686_ESP32_MOD27_UPDATE_0x10000.bin` за адресою `0x10000` через *ESP32 Flash Download Tool* або `esptool` (зберігає калібрування тачскріна та налаштування).
 2. **Повна чиста прошивка (`0x0000`):** зашийте `TEF6686_ESP32_MOD27_FULL_0x0000.bin` за адресою `0x0000` на чисту плату ESP32 або для повного відновлення (при першому запуску виконайте калібрування кутів екрана).
 
@@ -93,6 +99,12 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
 
 ### Flashing Instructions (`.bin` Releases)
 
+**If you don't have or don't want to install Arduino IDE (1-minute flashing from Desktop via PowerShell):**
+1. Download the desired .bin file from **Releases** directly to your **Desktop**.
+2. Connect the receiver to your PC via USB and open **PowerShell** (Win + X → **Terminal / PowerShell**).
+3. If `esptool` is not installed yet, run `pip install esptool` once.
+4. Copy the matching command below (copy icon on the right), paste it into PowerShell, and press Enter — first for clean full flash ( x0000), second for update ( x10000):
+
 1. **Update over existing PE5PVB firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD27_UPDATE_0x10000.bin` at `0x10000` using *ESP32 Flash Download Tool* or `esptool` (keeps touch calibration and settings).
 2. **Full clean flash (`0x0000`):** Flash `TEF6686_ESP32_MOD27_FULL_0x0000.bin` at `0x0000` on a blank ESP32 or for complete recovery (calibrates touchscreen corners on first boot).
 
@@ -142,6 +154,12 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
 | **RDS-fouttolerantie** | **Laag** | **Hoog** (leest zwakke verre RDS) |
 
 ### Installatie & Flashen (`.bin` Bestanden)
+
+**Als u Arduino IDE niet hebt of niet wilt installeren (flashen in 1 minuut vanaf het Bureaublad via PowerShell):**
+1. Download het gewenste .bin-bestand uit **Releases** naar uw **Bureaublad** (Desktop).
+2. Sluit de ontvanger via USB aan op de pc en open **PowerShell** (Win + X → **Terminal / PowerShell**).
+3. Als `esptool` nog niet is geïnstalleerd, voer dan eenmalig `pip install esptool` uit.
+4. Kopieer de juiste opdracht hieronder (kopieerknop rechts), plak deze in PowerShell en druk op Enter — eerste voor volledige installatie ( x0000), tweede voor update ( x10000):
 
 1. **Update bovenop bestaande PE5PVB-firmware (`0x10000`):** Flash `TEF6686_ESP32_MOD27_UPDATE_0x10000.bin` op `0x10000` met *ESP32 Flash Download Tool* of `esptool` (behoudt touchscreen-kalibratie en instellingen).
 2. **Volledige schone installatie (`0x0000`):** Flash `TEF6686_ESP32_MOD27_FULL_0x0000.bin` op `0x0000` op een lege ESP32 of voor volledig herstel (kalibreert touchscreen bij eerste keer opstarten).
