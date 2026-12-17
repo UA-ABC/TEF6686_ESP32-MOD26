@@ -62,6 +62,7 @@
 **Швидка прошивка з Робочого столу через PowerShell (без Arduino IDE):**
 1. Завантажте потрібний `.bin`-файл на **Робочий стіл** (`Desktop`), підключіть приймач по USB і відкрийте **PowerShell**.
 2. Якщо `esptool` ще не встановлено, виконайте один раз: `pip install esptool`
+   * *Переведення у режим прошивки (якщо `esptool` пише `Connecting...`):* на багатьох готових приймачах у корпусі кнопка **`BOOT`** захована всередині гнізда навушників (`3.5 мм`). Вимкніть приймач, обережно вставте в отвір навушників **неметалевий тонкий предмет** (дерев'яну зубочистку без гострого кінчика або сірник) до легкого клацання кнопки, утримуючи її, увімкніть живлення приймача (або підключіть USB), а потім відпустіть — плата готова до прошивки.
 3. **Повна прошивка (`0x0000`):**
 ```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
@@ -131,6 +132,7 @@ python -m esptool --chip esp32 --baud 921600 write_flash -z 0x10000 "$HOME\Deskt
 **Quick Flashing from Desktop via PowerShell (without Arduino IDE):**
 1. Download the desired `.bin` file to your **Desktop**, connect the receiver via USB, and open **PowerShell**.
 2. Install `esptool` once if needed: `pip install esptool`
+   * *Entering flashing mode (if `esptool` hangs on `Connecting...`):* on many enclosed receivers, the **`BOOT`** button is hidden inside the **`3.5 mm` headphone jack**. Turn off the receiver, gently insert a **thin non-metallic object** (a blunted wooden toothpick or matchstick) into the headphone socket until you feel a soft click, hold it down while turning the power on (or plugging in USB), and then release — the board is now in bootloader mode.
 3. **Full clean flash (`0x0000`):**
 ```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
@@ -200,6 +202,7 @@ If you find this firmware useful, you can support further development and hardwa
 **Snel flashen vanaf het Bureaublad via PowerShell (zonder Arduino IDE):**
 1. Download het gewenste `.bin`-bestand naar uw **Bureaublad** (`Desktop`), sluit de ontvanger via USB aan en open **PowerShell**.
 2. Installeer `esptool` eenmalig indien nodig: `pip install esptool`
+   * *Flash-modus activeren (als `esptool` blijft hangen op `Connecting...`):* bij veel kant-en-klare ontvangers zit de **`BOOT`**-knop verborgen in de **`3,5 mm` hoofdtelefoonaansluiting**. Schakel de ontvanger uit, steek voorzichtig een **dun niet-metalen voorwerp** (een houten tandenstoker zonder scherpe punt of een lucifer) in de hoofdtelefooningang tot een lichte klik, houd deze ingedrukt terwijl u de voeding inschakelt (of USB aansluit) en laat daarna los — het bord staat nu in de flash-modus.
 3. **Volledige schone installatie (`0x0000`):**
 ```powershell
 python -m esptool --chip esp32 --baud 921600 write_flash -z 0x0000 "$HOME\Desktop\TEF6686_ESP32_MOD27_FULL_0x0000.bin"
